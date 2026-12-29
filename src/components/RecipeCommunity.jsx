@@ -1,0 +1,167 @@
+"use client";
+
+import { useState } from "react";
+import { Star, Bookmark, Copy } from "lucide-react";
+import {
+  rateVersion,
+  addComment,
+  toggleSaveRecipe,
+  copyRecipeVersion,
+} from "@/lib/actions/recipes";
+
+export default function RecipeCommunity({
+  versionId,
+  dishId,
+  dishTitle,
+  initialSaved = false,
+  ratings = [],
+  comments = [],
+  isSignedIn = false,
+}) {
+  const [stars, setStars] = useState(5);
+  const [commentText, setCommentText] = useState("");
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+
+  const avgRating =
+    ratings.length > 0
+      ? (ratings.reduce((sum, r) => sum + r.stars, 0) / ratings.length).toFixed(1)
+      : "No ratings";
+
+  async function handleRate(val) {
+    setError("");
+    setMessage("");
+    setStars(val);
+    const res = await rateVersion(versionId, dishId, val);
+    if (res?.error) setError(res.error);
+    else setMessage("Rating saved.");
+  }
+
+  async function handleSave() {
+    setError("");
+    const res = await toggleSaveRecipe(versionId, dishId, initialSaved);
+    if (res?.error) setError(res.error);
+  }
+
+  async function handleCopy() {
+    setError("");
+    const res = await copyRecipeVersion(versionId, dishTitle);
+    if (res?.error) setError(res.error);
+  }
+
+  async function handleComment(e) {
+    e.preventDefault();
+    setError("");
+    setMessage("");
+    const res = await addComment(versionId, dishId, commentText);
+    if (res?.error) setError(res.error);
+    else {
+      setCommentText("");
+      setMessage("Comment posted.");
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      {error && (
+        <div role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+          {error}
+        </div>
+      )}
+      {message && (
+        <div role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700">
+          {message}
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-stone-200 bg-white p-4">
+        <div className="flex items-center gap-3">
+          <span className="text-sm font-semibold text-stone-900">
+            Average: {avgRating} ({ratings.length})
+          </span>
+          {isSignedIn && (
+            <div className="flex items-center gap-1" role="group" aria-label="Rate this recipe">
+              {[1, 2, 3, 4, 5].map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  onClick={() => handleRate(n)}
+                  aria-label={`Rate ${n} stars`}
+                  className="p-0.5 text-amber-500 hover:scale-110"
+                >
+                  <Star
+                    className={`h-5 w-5 ${n <= stars ? "fill-amber-400" : ""}`}
+                    aria-hidden="true"
+                  />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {isSignedIn && (
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={handleSave}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium ${
+                initialSaved
+                  ? "border-orange-300 bg-orange-50 text-orange-700"
+                  : "border-stone-300 bg-white text-stone-700 hover:bg-stone-50"
+              }`}
+            >
+              <Bookmark className="h-4 w-4" aria-hidden="true" />
+              {initialSaved ? "Saved" : "Save"}
+            </button>
+            <button
+              type="button"
+              onClick={handleCopy}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-50"
+            >
+              <Copy className="h-4 w-4" aria-hidden="true" />
+              Copy recipe
+            </button>
+          </div>
+        )}
+      </div>
+
+      <section className="space-y-4 rounded-xl border border-stone-200 bg-white p-5">
+        <h2 className="text-lg font-semibold text-stone-900">
+          Comments ({comments.length})
+        </h2>
+
+        {isSignedIn && (
+          <form onSubmit={handleComment} className="space-y-2">
+            <textarea
+              value={commentText}
+              onChange={(e) => setCommentText(e.target.value)}
+              rows={2}
+              placeholder="Share a tip or review..."
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+            />
+            <button
+              type="submit"
+              className="rounded-lg bg-stone-900 px-4 py-1.5 text-sm font-medium text-white hover:bg-stone-800"
+            >
+              Post comment
+            </button>
+          </form>
+        )}
+
+        <div className="space-y-3">
+          {comments.map((c) => (
+            <div key={c.id} className="rounded-lg border border-stone-100 bg-stone-50 p-3">
+              <div className="text-xs font-semibold text-stone-700">
+                {c.profiles?.display_name || "Deleted user"}
+              </div>
+              <p className="mt-1 text-sm text-stone-800">{c.body}</p>
+            </div>
+          ))}
+          {comments.length === 0 && (
+            <p className="text-sm text-stone-500">No comments yet.</p>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}
