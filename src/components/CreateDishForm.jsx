@@ -211,9 +211,9 @@ export default function CreateDishForm({ categories = [], ingredients = [] }) {
               ))}
             </select>
             <input
-              type="number"
-              step="0.01"
-              placeholder="Amount"
+              type="text"
+              inputMode="decimal"
+              placeholder="e.g. 1/4 or 200"
               value={row.amount}
               onChange={(e) => updateRow(idx, { amount: e.target.value })}
               className="sm:col-span-2 rounded-lg border border-stone-300 px-2 py-1.5 text-sm"

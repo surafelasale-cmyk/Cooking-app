@@ -4,6 +4,26 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
+function parseAmount(raw) {
+  if (raw == null) return null;
+  const s = String(raw).trim();
+  if (!s) return null;
+  // Mixed fraction like "1 1/2"
+  const mixed = s.match(/^(\d+(?:\.\d+)?)\s+(\d+)\s*\/\s*(\d+)$/);
+  if (mixed) {
+    const denom = Number(mixed[3]);
+    return denom ? Number(mixed[1]) + Number(mixed[2]) / denom : null;
+  }
+  // Simple fraction like "1/4"
+  const frac = s.match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/);
+  if (frac) {
+    const denom = Number(frac[2]);
+    return denom ? Number(frac[1]) / denom : null;
+  }
+  const num = Number(s);
+  return Number.isFinite(num) ? num : null;
+}
+
 function slugify(text) {
   return (
     text
@@ -66,7 +86,7 @@ export async function createDishWithVersion(formData) {
       ingredientsList.map((item) => ({
         dish_id: dish.id,
         ingredient_id: item.ingredientId,
-        amount: item.amount ? Number(item.amount) : null,
+        amount: parseAmount(item.amount),
         unit: item.unit || "g",
         is_optional: Boolean(item.isOptional),
         preparation: item.preparation || null,
@@ -167,6 +187,150 @@ export async function softDeleteDish(dishId) {
   redirect("/explore");
 }
 
+export async function updateDish(dishId, formData) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Sign in required." };
+
+  const title = (formData.get("title") || "").trim();
+  const description = (formData.get("description") || "").trim();
+  if (title.length < 2) return { error: "Enter a dish name." };
+
+  const { error } = await supabase
+    .from("dishes")
+    .update({
+      title,
+      description: description || null,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", dishId);
+
+  if (error) return { error: error.message };
+
+  const removedRaw = formData.get("removedIngredientIdsJson") || "[]";
+  const addedRaw = formData.get("addedIngredientsJson") || "[]";
+
+  try {
+    const removedIds = JSON.parse(removedRaw);
+    if (Array.isArray(removedIds) && removedIds.length > 0) {
+      await supabase
+        .from("dish_ingredients")
+        .delete()
+        .eq("dish_id", dishId)
+        .in("ingredient_id", removedIds);
+    }
+
+    const addedList = JSON.parse(addedRaw);
+    if (Array.isArray(addedList) && addedList.length > 0) {
+      await supabase.from("dish_ingredients").upsert(
+        addedList.map((item) => ({
+          dish_id: dishId,
+          ingredient_id: item.ingredientId,
+          amount: parseAmount(item.amount),
+          unit: item.unit || "g",
+          is_optional: Boolean(item.isOptional),
+        })),
+        { onConflict: "dish_id,ingredient_id" }
+      );
+    }
+  } catch {
+    return { error: "Dish saved, but ingredient changes could not be applied." };
+  }
+
+  revalidatePath(`/recipes/${dishId}`);
+  revalidatePath("/explore");
+  return { success: true };
+}
+
+export async function createVersionForDish(dishId, formData) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Sign in required." };
+
+  const versionName = (formData.get("versionName") || "").trim();
+  const servings = Number(formData.get("servings") || 4);
+  const prepTimeMin = Number(formData.get("prepTimeMin") || 0);
+  const cookTimeMin = Number(formData.get("cookTimeMin") || 0);
+  const difficulty = formData.get("difficulty") || "easy";
+  const stepsRaw = (formData.get("steps") || "").trim();
+  const changesRaw = formData.get("ingredientChangesJson") || "[]";
+
+  if (!versionName) return { error: "Enter a version name." };
+
+  let changesList = [];
+  try {
+    changesList = JSON.parse(changesRaw);
+  } catch {
+    return { error: "Invalid ingredient changes." };
+  }
+
+  const { data: dish } = await supabase
+    .from("dishes")
+    .select("author_id")
+    .eq("id", dishId)
+    .single();
+
+  const isOwner = dish?.author_id === user.id;
+
+  const { data: version, error: verErr } = await supabase
+    .from("recipe_versions")
+    .insert({
+      dish_id: dishId,
+      author_id: user.id,
+      version_name: versionName,
+      uses_shared_ingredients: isOwner,
+      uses_shared_steps: false,
+      servings,
+      prep_time_min: prepTimeMin,
+      cook_time_min: cookTimeMin,
+      difficulty,
+      language: "en",
+    })
+    .select()
+    .single();
+
+  if (verErr) return { error: verErr.message };
+
+  if (changesList.length > 0) {
+    const { error: chgErr } = await supabase
+      .from("version_ingredient_changes")
+      .insert(
+        changesList.map((c) => ({
+          version_id: version.id,
+          ingredient_id: c.ingredientId,
+          change_type: c.changeType, // "add" | "remove"
+          amount: c.changeType === "remove" ? null : parseAmount(c.amount),
+          unit: c.changeType === "remove" ? null : c.unit || "g",
+          is_optional: Boolean(c.isOptional),
+        }))
+      );
+    if (chgErr) return { error: `Version added, but ingredient changes failed: ${chgErr.message}` };
+  }
+
+  const stepLines = stepsRaw
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+  if (stepLines.length > 0) {
+    const { error: stepErr } = await supabase.from("recipe_steps").insert(
+      stepLines.map((instruction, idx) => ({
+        version_id: version.id,
+        step_number: idx + 1,
+        instruction,
+      }))
+    );
+    if (stepErr) return { error: stepErr.message };
+  }
+
+  revalidatePath(`/recipes/${dishId}`);
+  return { success: true };
+}
+
 export async function restoreDish(dishId) {
   const supabase = await createClient();
   const {
@@ -222,6 +386,41 @@ export async function addComment(versionId, dishId, body, parentCommentId = null
     parent_comment_id: parentCommentId,
     body: body.trim(),
   });
+
+  if (error) return { error: error.message };
+  revalidatePath(`/recipes/${dishId}`);
+  return { success: true };
+}
+
+export async function editComment(commentId, dishId, body) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Sign in to edit comments." };
+  if (!body || !body.trim()) return { error: "Comment cannot be empty." };
+
+  const { error } = await supabase
+    .from("comments")
+    .update({ body: body.trim(), updated_at: new Date().toISOString() })
+    .eq("id", commentId);
+
+  if (error) return { error: error.message };
+  revalidatePath(`/recipes/${dishId}`);
+  return { success: true };
+}
+
+export async function deleteComment(commentId, dishId) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Sign in to delete comments." };
+
+  const { error } = await supabase
+    .from("comments")
+    .update({ deleted_at: new Date().toISOString() })
+    .eq("id", commentId);
 
   if (error) return { error: error.message };
   revalidatePath(`/recipes/${dishId}`);

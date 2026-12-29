@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import RecipeCommunity from "@/components/RecipeCommunity";
+import DishOwnerActions from "@/components/DishOwnerActions";
 import { EmptyState } from "@/components/States";
 
 export default async function RecipeDetailsPage({ params }) {
@@ -18,7 +19,7 @@ export default async function RecipeDetailsPage({ params }) {
       id, title, description, author_id, created_at,
       profiles(display_name),
       categories(name),
-      dish_ingredients(id, amount, unit, is_optional, preparation, ingredients(canonical_name, allergen_tags)),
+      dish_ingredients(id, ingredient_id, amount, unit, is_optional, preparation, ingredients(canonical_name, allergen_tags)),
       recipe_versions(
         id, version_name, servings, prep_time_min, cook_time_min, difficulty,
         recipe_steps(id, step_number, instruction, duration_min, beginner_tip)
@@ -59,6 +60,20 @@ export default async function RecipeDetailsPage({ params }) {
   let ratings = [];
   let comments = [];
   let isSaved = false;
+  let isAdmin = false;
+  let allIngredients = [];
+
+  if (user) {
+    const [{ data: me }, { data: ingList }] = await Promise.all([
+      supabase.from("profiles").select("role").eq("id", user.id).maybeSingle(),
+      supabase
+        .from("ingredients")
+        .select("id, canonical_name, default_unit")
+        .order("canonical_name"),
+    ]);
+    isAdmin = me?.role === "super_admin";
+    allIngredients = ingList || [];
+  }
 
   if (version) {
     const [rRes, cRes] = await Promise.all([
@@ -68,7 +83,7 @@ export default async function RecipeDetailsPage({ params }) {
         .eq("version_id", version.id),
       supabase
         .from("comments")
-        .select("id, body, created_at, profiles(display_name)")
+        .select("id, body, user_id, created_at, profiles(display_name)")
         .eq("version_id", version.id)
         .is("deleted_at", null)
         .order("created_at", { ascending: false }),
@@ -118,6 +133,16 @@ export default async function RecipeDetailsPage({ params }) {
             <strong>Allergens:</strong> {allergens.join(", ")} (tags may be incomplete).
           </div>
         )}
+
+        <div className="mt-5">
+          <DishOwnerActions
+            dish={dish}
+            dishIngredients={dish.dish_ingredients || []}
+            allIngredients={allIngredients}
+            canEdit={isAdmin || (user && dish.author_id === user.id)}
+            isSignedIn={Boolean(user)}
+          />
+        </div>
       </section>
 
       <div className="grid gap-8 lg:grid-cols-3">
@@ -171,6 +196,8 @@ export default async function RecipeDetailsPage({ params }) {
           ratings={ratings}
           comments={comments}
           isSignedIn={Boolean(user)}
+          currentUserId={user?.id || null}
+          isAdmin={isAdmin}
         />
       )}
     </div>
