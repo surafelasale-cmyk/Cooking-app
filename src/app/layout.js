@@ -2,6 +2,7 @@ import "./globals.css";
 import { Inter, Playfair_Display } from "next/font/google";
 import Navbar from "@/components/Navbar";
 import { createClient } from "@/lib/supabase/server";
+import { getLocale, getMessages } from "@/lib/i18n";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -27,6 +28,8 @@ export const viewport = {
 };
 
 export default async function RootLayout({ children }) {
+  const locale = await getLocale();
+  const messages = getMessages(locale);
   let userProfile = null;
   try {
     const supabase = await createClient();
@@ -50,7 +53,7 @@ export default async function RootLayout({ children }) {
 
   return (
     <html
-      lang="en"
+      lang={locale}
       className={`${inter.variable} ${playfair.variable} dark`}
       suppressHydrationWarning
     >
@@ -62,14 +65,14 @@ export default async function RootLayout({ children }) {
           Skip to main content
         </a>
 
-        <Navbar userProfile={userProfile} />
+        <Navbar userProfile={userProfile} locale={locale} navLabels={messages.nav} />
 
         {userProfile?.status === "pending" && (
           <div
             role="status"
             className="border-b border-[#D4A373]/30 bg-[#D4A373]/10 px-4 py-2 text-center text-xs text-[#E6C39C]"
           >
-            Your account is <strong>pending approval</strong> by the Super Admin. You can browse public recipes in the meantime.
+            {messages.home.pendingBanner}
           </div>
         )}
 
@@ -82,7 +85,7 @@ export default async function RootLayout({ children }) {
 
         <footer className="border-t border-[#2A2A25] bg-[#151512] py-6 text-center text-xs tracking-wide uppercase text-[#9E9E96]">
           <div className="mx-auto max-w-6xl px-4">
-            Cooking App · Editorial Kitchen &amp; Smart Assistant
+            {messages.app.name} · {messages.app.tagline}
           </div>
         </footer>
       </body>

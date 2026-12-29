@@ -1,0 +1,62 @@
+{
+  "app": {
+    "name": "የምግብ መተግበሪያ",
+    "tagline": "የምግብ አዘገጃጀት እና ዘመናዊ ረዳት"
+  },
+  "nav": {
+    "home": "መነሻ",
+    "explore": "ያስሱ",
+    "assistant": "ረዳት",
+    "create": "ፍጠር",
+    "saved": "የተቀመጡ",
+    "history": "ታሪክ",
+    "settings": "ቅንብሮች",
+    "admin": "አስተዳዳሪ",
+    "signIn": "ግባ",
+    "signOut": "ውጣ"
+  },
+  "home": {
+    "eyebrow": "የግል የምግብ አዘገጃጀት መጽሐፍ እና ረዳት",
+    "heroTitle": "ባሉህ ግብዓቶች በብልሃት አብስል",
+    "heroDescription": "የምግብ አዘገጃጀቶችን አጋራ፣ ከጓደኞችህ ጋር የተለያዩ ስሪቶችን ፍጠር፣ ባሉህ ግብዓቶች የሚሰሩ ምግቦችን አግኝ፣ የማብሰያ ታሪክህንም መዝግብ።",
+    "searchPlaceholder": "ምግቦችን ፈልግ (ለምሳሌ፡ በርገር፣ ፓንኬክ፣ ፓስታ)...",
+    "searchBtn": "ፈልግ",
+    "openAssistant": "የማብሰያ ረዳት ክፈት",
+    "createDish": "ምግብ ፍጠር",
+    "categoriesEyebrow": "በምድብ ያስሱ",
+    "categoriesTitle": "ምድቦች",
+    "browseAll": "ሁሉንም እይ →",
+    "noCategories": "እስካሁን ምድቦች አልተፈጠሩም።",
+    "recentEyebrow": "ከማእድ ቤት አዲስ",
+    "recentTitle": "በቅርብ ጊዜ የታከሉ",
+    "seeAll": "ሁሉንም እይ →",
+    "noDishesYet": "እስካሁን ምግቦች አልተለጠፉም።",
+    "createFirstDish": "የመጀመሪያውን ምግብ ፍጠር",
+    "assistantBannerEyebrow": "ዘመናዊ የግብዓት ማዛመጃ",
+    "assistantBannerTitle": "ዛሬ ምን እንደምትሰራ ግራ ተጋብተሃል?",
+    "assistantBannerDesc": "በቤትህ ያሉትን ግብዓቶች አስገባና ትክክለኛ የሚሰሩ ምግቦችን፣ ተተኪ ግብዓቶችን እና መጠን ማስተካከያ አግኝ።",
+    "launchAssistant": "ረዳቱን ጀምር",
+    "popularEyebrow": "የማህበረሰቡ ተወዳጆች",
+    "popularTitle": "ታዋቂ እና ከፍተኛ ደረጃ ያላቸው",
+    "seeTopRated": "ከፍተኛ ደረጃ →",
+    "noRatingsYet": "ታዋቂ ምግቦችን እዚህ ለማየት ደረጃ ስጥ።",
+    "savedTitle": "የተቀመጡ ምግቦቼ",
+    "viewAll": "ሁሉንም እይ",
+    "signInToSave": "ተወዳጅ ምግቦችን ለማስቀመጥ እና ከጓደኞችህ ጋር ለማጋራት።",
+    "noSavedYet": "እስካሁን ምንም ምግብ አላስቀመጥክም።",
+    "exploreRecipes": "ምግቦችን ያስሱ",
+    "myRecipesTitle": "የእኔ ምግቦች",
+    "newDish": "+ አዲስ ምግብ",
+    "signInToPublish": "ምግቦችን ለመለጠፍ እና የራስህን አዘገጃጀቶች ለማስተዳደር።",
+    "noMyRecipesYet": "እስካሁን ምንም ምግብ አልፈጠርክም።",
+    "createYourFirst": "የመጀመሪያውን ምግብ ፍጠር",
+    "versions": "ስሪቶች",
+    "version": "ስሪት",
+    "pendingBanner": "መለያህ የአስተዳዳሪውን ፈቃድ እየጠበቀ ነው። እስከዚያ ድረስ የሕዝብ ምግቦችን ማየት ትችላለህ።"
+  },
+  "states": {
+    "loading": "በመጫን ላይ...",
+    "errorTitle": "ችግር ተፈጥሯል",
+    "errorMessage": "እባክህ ከጥቂት ጊዜ በኋላ እንደገና ሞክር።"
+  }
+}

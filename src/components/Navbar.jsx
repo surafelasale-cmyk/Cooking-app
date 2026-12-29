@@ -5,19 +5,24 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { Menu, X, ChefHat } from "lucide-react";
 import { signOut } from "@/lib/actions/account";
+import LanguageToggle from "@/components/LanguageToggle";
 
 const NAV_LINKS = [
-  { href: "/", label: "Home" },
-  { href: "/explore", label: "Explore" },
-  { href: "/assistant", label: "Assistant" },
-  { href: "/create", label: "Create" },
-  { href: "/saved", label: "Saved" },
-  { href: "/history", label: "History" },
-  { href: "/settings", label: "Settings" },
-  { href: "/admin", label: "Admin" },
+  { href: "/", key: "home", fallback: "Home" },
+  { href: "/explore", key: "explore", fallback: "Explore" },
+  { href: "/assistant", key: "assistant", fallback: "Assistant" },
+  { href: "/create", key: "create", fallback: "Create" },
+  { href: "/saved", key: "saved", fallback: "Saved" },
+  { href: "/history", key: "history", fallback: "History" },
+  { href: "/settings", key: "settings", fallback: "Settings" },
+  { href: "/admin", key: "admin", fallback: "Admin" },
 ];
 
-export default function Navbar({ userProfile = null }) {
+export default function Navbar({
+  userProfile = null,
+  locale = "en",
+  navLabels = {},
+}) {
   const pathname = usePathname();
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -66,13 +71,17 @@ export default function Navbar({ userProfile = null }) {
                     : "text-[#9E9E96] hover:bg-[#22221E] hover:text-[#F4F4F0]"
                 }`}
               >
-                {link.label}
+                {navLabels[link.key] || link.fallback}
               </Link>
             );
           })}
 
+          <div className="ml-2">
+            <LanguageToggle locale={locale} compact />
+          </div>
+
           {userProfile ? (
-            <div className="ml-3 flex items-center gap-2 border-l border-[#2A2A25] pl-3">
+            <div className="ml-2 flex items-center gap-2 border-l border-[#2A2A25] pl-3">
               <Link
                 href={userProfile.id ? `/profile/${userProfile.id}` : "/settings"}
                 className="text-xs font-medium text-[#D4A373] hover:text-[#F4F4F0] px-1.5 transition-colors"
@@ -84,34 +93,37 @@ export default function Navbar({ userProfile = null }) {
                 onClick={handleSignOut}
                 className="rounded-full border border-[#30302A] bg-[#1A1A17] px-3 py-1.5 text-xs font-medium text-[#E6E6DE] hover:border-[#C86D51]/60 hover:text-[#F4F4F0] transition-colors"
               >
-                Sign out
+                {navLabels.signOut || "Sign out"}
               </button>
             </div>
           ) : (
             <Link
               href="/login"
-              className="ml-3 rounded-full bg-[#C86D51] px-4 py-1.5 text-xs font-semibold tracking-wide text-[#121210] hover:bg-[#D4A373] transition-colors focus:outline-none focus:ring-2 focus:ring-[#D4A373]"
+              className="ml-2 rounded-full bg-[#C86D51] px-4 py-1.5 text-xs font-semibold tracking-wide text-[#121210] hover:bg-[#D4A373] transition-colors focus:outline-none focus:ring-2 focus:ring-[#D4A373]"
             >
-              Sign in
+              {navLabels.signIn || "Sign in"}
             </Link>
           )}
         </div>
 
-        {/* Mobile & tablet menu button */}
-        <button
-          type="button"
-          onClick={() => setMenuOpen((prev) => !prev)}
-          aria-expanded={menuOpen}
-          aria-controls="mobile-nav-menu"
-          aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
-          className="lg:hidden rounded-md p-2 text-[#9E9E96] hover:bg-[#22221E] hover:text-[#F4F4F0] focus:outline-none focus:ring-2 focus:ring-[#C86D51]"
-        >
-          {menuOpen ? (
-            <X className="h-6 w-6" aria-hidden="true" />
-          ) : (
-            <Menu className="h-6 w-6" aria-hidden="true" />
-          )}
-        </button>
+        {/* Mobile & tablet controls */}
+        <div className="flex items-center gap-2 lg:hidden">
+          <LanguageToggle locale={locale} compact />
+          <button
+            type="button"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-nav-menu"
+            aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+            className="rounded-md p-2 text-[#9E9E96] hover:bg-[#22221E] hover:text-[#F4F4F0] focus:outline-none focus:ring-2 focus:ring-[#C86D51]"
+          >
+            {menuOpen ? (
+              <X className="h-6 w-6" aria-hidden="true" />
+            ) : (
+              <Menu className="h-6 w-6" aria-hidden="true" />
+            )}
+          </button>
+        </div>
       </nav>
 
       {/* Mobile & tablet drawer */}
@@ -140,7 +152,7 @@ export default function Navbar({ userProfile = null }) {
                     : "text-[#C9C9BE] hover:bg-[#22221E]"
                 }`}
               >
-                {link.label}
+                {navLabels[link.key] || link.fallback}
               </Link>
             );
           })}
@@ -150,7 +162,7 @@ export default function Navbar({ userProfile = null }) {
               onClick={handleSignOut}
               className="mt-2 block w-full rounded-full border border-[#30302A] bg-[#1A1A17] px-3 py-2 text-center text-sm font-medium text-[#F4F4F0] hover:border-[#C86D51]"
             >
-              Sign out ({userProfile.display_name})
+              {navLabels.signOut || "Sign out"} ({userProfile.display_name})
             </button>
           ) : (
             <Link
@@ -158,7 +170,7 @@ export default function Navbar({ userProfile = null }) {
               onClick={() => setMenuOpen(false)}
               className="mt-2 block rounded-full bg-[#C86D51] px-3 py-2 text-center text-sm font-semibold text-[#121210] hover:bg-[#D4A373]"
             >
-              Sign in
+              {navLabels.signIn || "Sign in"}
             </Link>
           )}
         </div>

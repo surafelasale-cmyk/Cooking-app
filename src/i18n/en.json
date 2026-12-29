@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "Cooking App",
-    "tagline": "Share recipes, create versions, and cook with what you have."
+    "tagline": "Editorial Kitchen & Smart Assistant"
   },
   "nav": {
     "home": "Home",
@@ -11,7 +11,48 @@
     "saved": "Saved",
     "history": "History",
     "settings": "Settings",
-    "admin": "Admin"
+    "admin": "Admin",
+    "signIn": "Sign in",
+    "signOut": "Sign out"
+  },
+  "home": {
+    "eyebrow": "Private Culinary Journal & Assistant",
+    "heroTitle": "Cook smarter with what you have",
+    "heroDescription": "Publish dishes, remix versions with your friends, match ingredients from your pantry, and record every meal you master.",
+    "searchPlaceholder": "Search dishes (e.g. burger, pancakes, pasta)...",
+    "searchBtn": "Search",
+    "openAssistant": "Open cooking assistant",
+    "createDish": "Create a dish",
+    "categoriesEyebrow": "Browse by style",
+    "categoriesTitle": "Categories",
+    "browseAll": "Browse all →",
+    "noCategories": "No categories created yet. Run the starter categories SQL in Supabase to fill this section.",
+    "recentEyebrow": "Fresh from the kitchen",
+    "recentTitle": "Recently added",
+    "seeAll": "See all →",
+    "noDishesYet": "No dishes published yet.",
+    "createFirstDish": "Create the first dish",
+    "assistantBannerEyebrow": "Smart Pantry Engine",
+    "assistantBannerTitle": "Not sure what to make tonight?",
+    "assistantBannerDesc": "Enter what's in your fridge for exact matches, smart swaps, and serving-size scaling with zero AI fees.",
+    "launchAssistant": "Launch assistant",
+    "popularEyebrow": "Community favorites",
+    "popularTitle": "Popular & top rated",
+    "seeTopRated": "See top rated →",
+    "noRatingsYet": "Rate recipes to see the top-rated dishes ranked here.",
+    "savedTitle": "My saved recipes",
+    "viewAll": "View all",
+    "signInToSave": "to save favorite recipes and share them with friends.",
+    "noSavedYet": "You haven't saved any recipes yet.",
+    "exploreRecipes": "Explore recipes",
+    "myRecipesTitle": "My recipes",
+    "newDish": "+ New dish",
+    "signInToPublish": "to publish dishes and manage your own recipes.",
+    "noMyRecipesYet": "You haven't created any dishes yet.",
+    "createYourFirst": "Create your first dish",
+    "versions": "versions",
+    "version": "version",
+    "pendingBanner": "Your account is pending approval by the Super Admin. You can browse public recipes in the meantime."
   },
   "states": {
     "loading": "Loading...",

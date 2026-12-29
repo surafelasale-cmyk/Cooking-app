@@ -10,6 +10,8 @@ import {
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { IMAGES, getDishCoverImage } from "@/lib/images";
+import { getLocale, getMessages } from "@/lib/i18n";
+import LanguageToggle from "@/components/LanguageToggle";
 
 export const dynamic = "force-dynamic";
 
@@ -91,6 +93,9 @@ function DishCard({ dish }) {
 }
 
 export default async function HomePage() {
+  const locale = await getLocale();
+  const t = getMessages(locale).home;
+  const navT = getMessages(locale).nav;
   const supabase = await createClient();
   const {
     data: { user },
@@ -174,15 +179,17 @@ export default async function HomePage() {
         <div className="absolute inset-0 bg-gradient-to-t from-[#121210]/90 via-transparent to-[#121210]/20" />
 
         <div className="relative z-10 p-6 sm:p-10 lg:p-14">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#D4A373]">
-            Private Culinary Journal &amp; Assistant
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#D4A373]">
+              {t.eyebrow}
+            </p>
+            <LanguageToggle locale={locale} />
+          </div>
           <h1 className="mt-3 font-editorial text-3xl sm:text-5xl lg:text-6xl font-semibold leading-tight tracking-tight text-[#F4F4F0] max-w-2xl">
-            Cook smarter with what you have
+            {t.heroTitle}
           </h1>
           <p className="mt-3 sm:mt-4 max-w-xl text-sm sm:text-base text-[#C9C9BE] leading-relaxed">
-            Publish dishes, remix versions with your friends, match ingredients
-            from your pantry, and record every meal you master.
+            {t.heroDescription}
           </p>
 
           {/* Search bar */}
@@ -191,13 +198,13 @@ export default async function HomePage() {
             className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:items-center max-w-xl"
           >
             <label htmlFor="home-search" className="sr-only">
-              Search dishes
+              {t.searchBtn}
             </label>
             <input
               id="home-search"
               type="search"
               name="q"
-              placeholder="Search dishes (e.g. burger, pancakes, pasta)..."
+              placeholder={t.searchPlaceholder}
               className="w-full flex-1 rounded-full border border-[#3A3A33] bg-[#121210]/85 px-4 py-3 text-sm text-[#F4F4F0] backdrop-blur-sm focus:border-[#D4A373] focus:outline-none focus:ring-2 focus:ring-[#D4A373]/30"
             />
             <button
@@ -205,7 +212,7 @@ export default async function HomePage() {
               className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-[#C86D51] px-6 py-3 text-sm font-semibold text-[#121210] hover:bg-[#D4A373] transition-colors"
             >
               <Search className="h-4 w-4" aria-hidden="true" />
-              Search
+              {t.searchBtn}
             </button>
           </form>
 
@@ -215,14 +222,14 @@ export default async function HomePage() {
               className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-full border border-[#D4A373]/50 bg-[#D4A373]/15 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#E6C39C] hover:bg-[#D4A373]/25 transition-colors backdrop-blur-sm"
             >
               <Sparkles className="h-4 w-4" aria-hidden="true" />
-              Open cooking assistant
+              {t.openAssistant}
             </Link>
             <Link
               href="/create"
               className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-full border border-[#3A3A33] bg-[#1A1A17]/80 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#F4F4F0] hover:border-[#C86D51] transition-colors backdrop-blur-sm"
             >
               <PlusCircle className="h-4 w-4" aria-hidden="true" />
-              Create a dish
+              {t.createDish}
             </Link>
           </div>
         </div>
@@ -233,17 +240,17 @@ export default async function HomePage() {
         <div className="flex items-end justify-between gap-2 border-b border-[#262621] pb-3">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#8A9A86]">
-              Browse by style
+              {t.categoriesEyebrow}
             </p>
             <h2 className="font-editorial text-xl sm:text-2xl font-semibold text-[#F4F4F0]">
-              Categories
+              {t.categoriesTitle}
             </h2>
           </div>
           <Link
             href="/explore"
             className="text-xs font-medium uppercase tracking-wider text-[#D4A373] hover:text-[#F4F4F0]"
           >
-            Browse all →
+            {t.browseAll}
           </Link>
         </div>
 
@@ -261,7 +268,7 @@ export default async function HomePage() {
           </div>
         ) : (
           <div className="rounded-xl border border-dashed border-[#30302A] bg-[#1A1A17] px-5 py-5 text-sm text-[#9E9E96]">
-            No categories created yet. Run the starter categories SQL in Supabase to fill this section.
+            {t.noCategories}
           </div>
         )}
       </section>
@@ -271,17 +278,17 @@ export default async function HomePage() {
         <div className="flex items-end justify-between gap-2 border-b border-[#262621] pb-3">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#C86D51]">
-              Fresh from the kitchen
+              {t.recentEyebrow}
             </p>
             <h2 className="font-editorial text-xl sm:text-2xl font-semibold text-[#F4F4F0]">
-              Recently added
+              {t.recentTitle}
             </h2>
           </div>
           <Link
             href="/explore"
             className="text-xs font-medium uppercase tracking-wider text-[#D4A373] hover:text-[#F4F4F0]"
           >
-            See all →
+            {t.seeAll}
           </Link>
         </div>
 
@@ -293,11 +300,10 @@ export default async function HomePage() {
           </div>
         ) : (
           <div className="rounded-2xl border border-dashed border-[#30302A] bg-[#1A1A17] p-8 text-center text-sm text-[#9E9E96]">
-            No dishes published yet.{" "}
+            {t.noDishesYet}{" "}
             <Link href="/create" className="font-medium text-[#E5987E] underline">
-              Create the first dish
+              {t.createFirstDish}
             </Link>
-            !
           </div>
         )}
       </section>
@@ -313,14 +319,13 @@ export default async function HomePage() {
         <div className="relative z-10 flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <div className="max-w-xl">
             <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#8A9A86]">
-              Smart Pantry Engine
+              {t.assistantBannerEyebrow}
             </p>
             <h2 className="mt-1 font-editorial text-2xl font-semibold text-[#F4F4F0]">
-              Not sure what to make tonight?
+              {t.assistantBannerTitle}
             </h2>
             <p className="mt-1.5 text-sm text-[#C9C9BE]">
-              Enter what&apos;s in your fridge for exact matches, smart swaps,
-              and serving-size scaling with zero AI fees.
+              {t.assistantBannerDesc}
             </p>
           </div>
           <Link
@@ -328,7 +333,7 @@ export default async function HomePage() {
             className="inline-flex w-full sm:w-auto shrink-0 items-center justify-center gap-2 rounded-full bg-[#8A9A86] px-6 py-2.5 text-sm font-semibold text-[#121210] hover:bg-[#9fb09b] transition-colors"
           >
             <Sparkles className="h-4 w-4" aria-hidden="true" />
-            Launch assistant
+            {t.launchAssistant}
           </Link>
         </div>
       </section>
@@ -338,17 +343,17 @@ export default async function HomePage() {
         <div className="flex items-end justify-between gap-2 border-b border-[#262621] pb-3">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#D4A373]">
-              Community favorites
+              {t.popularEyebrow}
             </p>
             <h2 className="font-editorial text-xl sm:text-2xl font-semibold text-[#F4F4F0]">
-              Popular &amp; top rated
+              {t.popularTitle}
             </h2>
           </div>
           <Link
             href="/explore?sort=rating"
             className="text-xs font-medium uppercase tracking-wider text-[#D4A373] hover:text-[#F4F4F0]"
           >
-            See top rated →
+            {t.seeTopRated}
           </Link>
         </div>
 
@@ -360,7 +365,7 @@ export default async function HomePage() {
           </div>
         ) : (
           <div className="rounded-2xl border border-dashed border-[#30302A] bg-[#1A1A17] p-8 text-center text-sm text-[#9E9E96]">
-            Rate recipes to see the top-rated dishes ranked here.
+            {t.noRatingsYet}
           </div>
         )}
       </section>
@@ -378,11 +383,11 @@ export default async function HomePage() {
             <div className="flex items-center justify-between gap-2">
               <h2 className="inline-flex items-center gap-2 font-editorial text-xl font-semibold text-[#F4F4F0]">
                 <Bookmark className="h-4 w-4 text-[#D4A373]" aria-hidden="true" />
-                My saved recipes
+                {t.savedTitle}
               </h2>
               {user && (
                 <Link href="/saved" className="text-xs font-medium uppercase tracking-wider text-[#D4A373] hover:text-[#F4F4F0]">
-                  View all
+                  {t.viewAll}
                 </Link>
               )}
             </div>
@@ -390,9 +395,9 @@ export default async function HomePage() {
             {!user ? (
               <p className="text-sm text-[#C9C9BE]">
                 <Link href="/login" className="font-medium text-[#E5987E] underline">
-                  Sign in
+                  {navT.signIn}
                 </Link>{" "}
-                to save favorite recipes and share them with friends.
+                {t.signInToSave}
               </p>
             ) : savedRecipes.length > 0 ? (
               <ul className="divide-y divide-[#2A2A25]">
@@ -418,11 +423,10 @@ export default async function HomePage() {
               </ul>
             ) : (
               <p className="text-sm text-[#9E9E96]">
-                You haven&apos;t saved any recipes yet.{" "}
+                {t.noSavedYet}{" "}
                 <Link href="/explore" className="text-[#E5987E] underline">
-                  Explore recipes
+                  {t.exploreRecipes}
                 </Link>
-                .
               </p>
             )}
           </div>
@@ -439,11 +443,11 @@ export default async function HomePage() {
             <div className="flex items-center justify-between gap-2">
               <h2 className="inline-flex items-center gap-2 font-editorial text-xl font-semibold text-[#F4F4F0]">
                 <BookOpen className="h-4 w-4 text-[#C86D51]" aria-hidden="true" />
-                My recipes
+                {t.myRecipesTitle}
               </h2>
               {user && (
                 <Link href="/create" className="text-xs font-medium uppercase tracking-wider text-[#E5987E] hover:text-[#F4F4F0]">
-                  + New dish
+                  {t.newDish}
                 </Link>
               )}
             </div>
@@ -451,9 +455,9 @@ export default async function HomePage() {
             {!user ? (
               <p className="text-sm text-[#C9C9BE]">
                 <Link href="/login" className="font-medium text-[#E5987E] underline">
-                  Sign in
+                  {navT.signIn}
                 </Link>{" "}
-                to publish dishes and manage your own recipes.
+                {t.signInToPublish}
               </p>
             ) : myRecipes.length > 0 ? (
               <ul className="divide-y divide-[#2A2A25]">
@@ -469,7 +473,7 @@ export default async function HomePage() {
                           {dish.title}
                         </span>
                         <span className="text-xs text-[#9E9E96] shrink-0">
-                          {count} {count === 1 ? "version" : "versions"}
+                          {count} {count === 1 ? t.version : t.versions}
                         </span>
                       </Link>
                     </li>
@@ -478,11 +482,10 @@ export default async function HomePage() {
               </ul>
             ) : (
               <p className="text-sm text-[#9E9E96]">
-                You haven&apos;t created any dishes yet.{" "}
+                {t.noMyRecipesYet}{" "}
                 <Link href="/create" className="text-[#E5987E] underline">
-                  Create your first dish
+                  {t.createYourFirst}
                 </Link>
-                .
               </p>
             )}
           </div>
