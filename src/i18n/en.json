@@ -1,0 +1,21 @@
+{
+  "app": {
+    "name": "Cooking App",
+    "tagline": "Share recipes, create versions, and cook with what you have."
+  },
+  "nav": {
+    "home": "Home",
+    "explore": "Explore",
+    "assistant": "Assistant",
+    "create": "Create",
+    "saved": "Saved",
+    "history": "History",
+    "settings": "Settings",
+    "admin": "Admin"
+  },
+  "states": {
+    "loading": "Loading...",
+    "errorTitle": "Something went wrong",
+    "errorMessage": "Please try again in a moment."
+  }
+}
