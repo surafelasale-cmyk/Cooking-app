@@ -1,0 +1,41 @@
+name: 14-Day Encrypted Backup
+
+# Runs weekly and creates an encrypted PostgreSQL backup (for a ~14-day cadence).
+# Store secrets in your PRIVATE GitHub repository settings:
+#   - SUPABASE_DB_URL (PostgreSQL connection string)
+#   - BACKUP_PASSPHRASE (strong encryption key — also save separately!)
+
+on:
+  schedule:
+    - cron: "0 3 * * 0" # Every Sunday at 03:00 UTC
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check alternate-week schedule
+        id: check
+        run: |
+          WEEK=$(date +%V)
+          if [ $((10#$WEEK % 2)) -eq 0 ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install PostgreSQL client
+        if: steps.check.outputs.run == 'true'
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+
+      - name: Dump and encrypt database
+        if: steps.check.outputs.run == 'true'
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          FILENAME="backup-$(date +%Y-%m-%d).sql"
+          pg_dump "$SUPABASE_DB_URL" --no-owner --no-privileges > "$FILENAME"
+          gpg --batch --yes --passphrase "$BACKUP_PASSPHRASE" --symmetric --cipher-algo AES256 "$FILENAME"
+          rm "$FILENAME"
+          ls -lh "$FILENAME.gpg"
