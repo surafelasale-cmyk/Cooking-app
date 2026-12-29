@@ -22,7 +22,10 @@ export default function RecipeCommunity({
   currentUserId = null,
   isAdmin = false,
 }) {
-  const [stars, setStars] = useState(5);
+  const existingRating = currentUserId
+    ? ratings.find((r) => r.user_id === currentUserId)?.stars || 0
+    : 0;
+  const [stars, setStars] = useState(existingRating);
   const [saved, setSaved] = useState(initialSaved);
   const [savingBusy, setSavingBusy] = useState(false);
   const [copyingBusy, setCopyingBusy] = useState(false);
@@ -115,33 +118,43 @@ export default function RecipeCommunity({
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-stone-200 bg-white p-4">
-        <div className="flex items-center gap-3">
-          <span className="text-sm font-semibold text-stone-900">
-            Average: {avgRating} ({ratings.length})
-          </span>
-          {isSignedIn && (
-            <div className="flex items-center gap-1" role="group" aria-label="Rate this recipe">
-              {[1, 2, 3, 4, 5].map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  onClick={() => handleRate(n)}
-                  aria-label={`Rate ${n} stars`}
-                  className="p-0.5 text-amber-500 hover:scale-110"
-                >
-                  <Star
-                    className={`h-5 w-5 ${n <= stars ? "fill-amber-400" : ""}`}
-                    aria-hidden="true"
-                  />
-                </button>
-              ))}
-            </div>
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between rounded-xl border border-stone-200 bg-white p-4">
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="text-sm font-semibold text-stone-900">
+              Average: {avgRating} ({ratings.length})
+            </span>
+            {isSignedIn && (
+              <div className="flex items-center gap-1" role="group" aria-label="Rate this recipe">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => handleRate(n)}
+                    aria-label={`Rate ${n} stars`}
+                    className="p-0.5 text-amber-500 hover:scale-110"
+                  >
+                    <Star
+                      className={`h-5 w-5 ${n <= stars ? "fill-amber-400" : ""}`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          {ratings.length > 0 && (
+            <p className="text-xs text-stone-500 break-words">
+              Rated by:{" "}
+              {ratings
+                .map((r) => r.profiles?.display_name || "Deleted user")
+                .join(", ")}
+            </p>
           )}
         </div>
 
         {isSignedIn && (
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
               disabled={savingBusy}

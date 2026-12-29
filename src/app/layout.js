@@ -1,11 +1,29 @@
 import "./globals.css";
+import { Inter, Playfair_Display } from "next/font/google";
 import Navbar from "@/components/Navbar";
 import { createClient } from "@/lib/supabase/server";
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  variable: "--font-playfair",
+  display: "swap",
+});
 
 export const metadata = {
   title: "Cooking App — Recipes & Smart Cooking Assistant",
   description:
     "Publish recipes, create versions, find out what you can cook with what you have, and track your cooking history.",
+};
+
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default async function RootLayout({ children }) {
@@ -31,11 +49,15 @@ export default async function RootLayout({ children }) {
   }
 
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className="min-h-screen flex flex-col bg-stone-50 text-stone-900 antialiased">
+    <html
+      lang="en"
+      className={`${inter.variable} ${playfair.variable} dark`}
+      suppressHydrationWarning
+    >
+      <body className="dark-editorial min-h-screen flex flex-col overflow-x-hidden bg-[#121210] text-[#F4F4F0] antialiased">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-orange-600 focus:px-4 focus:py-2 focus:text-white focus:outline-none"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-[#C86D51] focus:px-4 focus:py-2 focus:text-[#121210] focus:font-semibold focus:outline-none"
         >
           Skip to main content
         </a>
@@ -45,7 +67,7 @@ export default async function RootLayout({ children }) {
         {userProfile?.status === "pending" && (
           <div
             role="status"
-            className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-xs text-amber-900"
+            className="border-b border-[#D4A373]/30 bg-[#D4A373]/10 px-4 py-2 text-center text-xs text-[#E6C39C]"
           >
             Your account is <strong>pending approval</strong> by the Super Admin. You can browse public recipes in the meantime.
           </div>
@@ -53,14 +75,14 @@ export default async function RootLayout({ children }) {
 
         <main
           id="main-content"
-          className="flex-1 mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8"
+          className="flex-1 mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8"
         >
           {children}
         </main>
 
-        <footer className="border-t border-stone-200 bg-white py-6 text-center text-sm text-stone-500">
+        <footer className="border-t border-[#2A2A25] bg-[#151512] py-6 text-center text-xs tracking-wide uppercase text-[#9E9E96]">
           <div className="mx-auto max-w-6xl px-4">
-            Cooking App · Built privately with Next.js, JavaScript &amp; Supabase
+            Cooking App · Editorial Kitchen &amp; Smart Assistant
           </div>
         </footer>
       </body>

@@ -129,6 +129,19 @@ export default function CreateDishForm({ categories = [], ingredients = [] }) {
         />
       </div>
 
+      <div>
+        <label htmlFor="youtubeUrl" className="block text-sm font-medium text-stone-700">
+          YouTube video link (optional)
+        </label>
+        <input
+          id="youtubeUrl"
+          name="youtubeUrl"
+          type="url"
+          placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..."
+          className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+        />
+      </div>
+
       <div className="grid gap-4 sm:grid-cols-3">
         <div>
           <label htmlFor="servings" className="block text-sm font-medium text-stone-700">
@@ -198,11 +211,14 @@ export default function CreateDishForm({ categories = [], ingredients = [] }) {
         )}
 
         {rows.map((row, idx) => (
-          <div key={idx} className="grid gap-2 sm:grid-cols-12 items-center">
+          <div
+            key={idx}
+            className="grid grid-cols-1 gap-2 rounded-lg border border-stone-200 bg-stone-50 p-3 sm:grid-cols-12 sm:items-center sm:border-0 sm:bg-transparent sm:p-0"
+          >
             <select
               value={row.ingredientId}
               onChange={(e) => updateRow(idx, { ingredientId: e.target.value })}
-              className="sm:col-span-4 rounded-lg border border-stone-300 px-2 py-1.5 text-sm"
+              className="w-full sm:col-span-4 rounded-lg border border-stone-300 bg-white px-2 py-2 sm:py-1.5 text-sm"
             >
               {ingredients.map((ing) => (
                 <option key={ing.id} value={ing.id}>
@@ -216,14 +232,17 @@ export default function CreateDishForm({ categories = [], ingredients = [] }) {
               placeholder="e.g. 1/4 or 200"
               value={row.amount}
               onChange={(e) => updateRow(idx, { amount: e.target.value })}
-              className="sm:col-span-2 rounded-lg border border-stone-300 px-2 py-1.5 text-sm"
+              className="w-full sm:col-span-2 rounded-lg border border-stone-300 bg-white px-2 py-2 sm:py-1.5 text-sm"
             />
             <input
               type="text"
-              placeholder="Unit"
+              list="common-units"
+              placeholder="Unit (g, tsp, cup...)"
               value={row.unit}
-              onChange={(e) => updateRow(idx, { unit: e.target.value })}
-              className="sm:col-span-2 rounded-lg border border-stone-300 px-2 py-1.5 text-sm"
+              onChange={(e) =>
+                updateRow(idx, { unit: e.target.value.replace(/\d/g, "") })
+              }
+              className="w-full sm:col-span-2 rounded-lg border border-stone-300 bg-white px-2 py-2 sm:py-1.5 text-sm"
             />
             <label className="sm:col-span-3 flex items-center gap-1.5 text-xs text-stone-600">
               <input
@@ -237,7 +256,7 @@ export default function CreateDishForm({ categories = [], ingredients = [] }) {
               type="button"
               onClick={() => removeRow(idx)}
               aria-label="Remove ingredient"
-              className="sm:col-span-1 text-stone-400 hover:text-red-600"
+              className="sm:col-span-1 justify-self-end sm:justify-self-center text-stone-400 hover:text-red-600"
             >
               <Trash2 className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -257,6 +276,19 @@ export default function CreateDishForm({ categories = [], ingredients = [] }) {
           className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
         />
       </div>
+
+      <datalist id="common-units">
+        <option value="g" />
+        <option value="kg" />
+        <option value="ml" />
+        <option value="L" />
+        <option value="tsp" />
+        <option value="tbsp" />
+        <option value="cup" />
+        <option value="piece" />
+        <option value="slice" />
+        <option value="pinch" />
+      </datalist>
 
       <button
         type="submit"

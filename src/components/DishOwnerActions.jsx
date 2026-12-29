@@ -12,6 +12,7 @@ export default function DishOwnerActions({
   dish,
   dishIngredients = [],
   allIngredients = [],
+  categories = [],
   canEdit = false,
   isSignedIn = false,
 }) {
@@ -112,12 +113,20 @@ export default function DishOwnerActions({
     if (res?.error) setError(res.error);
   }
 
+  function switchPanel(target) {
+    setError("");
+    setMessage("");
+    setRemovedIds([]);
+    setAddedRows([]);
+    setPanel((prev) => (prev === target ? null : target));
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
-          onClick={() => setPanel(panel === "version" ? null : "version")}
+          onClick={() => switchPanel("version")}
           className="inline-flex items-center gap-1.5 rounded-lg bg-orange-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-orange-700"
         >
           <PlusCircle className="h-4 w-4" aria-hidden="true" />
@@ -128,7 +137,7 @@ export default function DishOwnerActions({
           <>
             <button
               type="button"
-              onClick={() => setPanel(panel === "edit" ? null : "edit")}
+              onClick={() => switchPanel("edit")}
               className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50"
             >
               <Pencil className="h-4 w-4" aria-hidden="true" />
@@ -152,6 +161,18 @@ export default function DishOwnerActions({
           {error}
         </div>
       )}
+      <datalist id="common-units-owner">
+        <option value="g" />
+        <option value="kg" />
+        <option value="ml" />
+        <option value="L" />
+        <option value="tsp" />
+        <option value="tbsp" />
+        <option value="cup" />
+        <option value="piece" />
+        <option value="slice" />
+        <option value="pinch" />
+      </datalist>
       {message && (
         <div role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700">
           {message}
@@ -170,6 +191,27 @@ export default function DishOwnerActions({
             required
             className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
           />
+          <div>
+            <label
+              htmlFor="edit-dish-category"
+              className="block text-xs font-semibold text-stone-700 mb-1"
+            >
+              Category
+            </label>
+            <select
+              id="edit-dish-category"
+              name="categoryId"
+              defaultValue={dish.category_id || ""}
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+            >
+              <option value="">Uncategorized</option>
+              {categories.map((cat) => (
+                <option key={cat.id} value={cat.id}>
+                  {cat.name}
+                </option>
+              ))}
+            </select>
+          </div>
           <textarea
             name="description"
             defaultValue={dish.description || ""}
@@ -177,6 +219,22 @@ export default function DishOwnerActions({
             placeholder="Description"
             className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
           />
+          <div>
+            <label
+              htmlFor="edit-dish-youtube"
+              className="block text-xs font-semibold text-stone-700 mb-1"
+            >
+              YouTube video link (optional)
+            </label>
+            <input
+              id="edit-dish-youtube"
+              name="youtubeUrl"
+              type="url"
+              defaultValue={dish.youtube_url || ""}
+              placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..."
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+            />
+          </div>
 
           {dishIngredients.length > 0 && (
             <div className="space-y-2">
@@ -244,9 +302,12 @@ export default function DishOwnerActions({
                 />
                 <input
                   type="text"
-                  placeholder="Unit"
+                  list="common-units-owner"
+                  placeholder="Unit (g, tsp...)"
                   value={row.unit}
-                  onChange={(e) => updateAddedRow(idx, { unit: e.target.value })}
+                  onChange={(e) =>
+                    updateAddedRow(idx, { unit: e.target.value.replace(/\d/g, "") })
+                  }
                   className="sm:col-span-2 rounded-lg border border-stone-300 px-2 py-1.5 text-sm"
                 />
                 <label className="sm:col-span-2 flex items-center gap-1 text-xs text-stone-600">
@@ -408,9 +469,12 @@ export default function DishOwnerActions({
                 />
                 <input
                   type="text"
-                  placeholder="Unit"
+                  list="common-units-owner"
+                  placeholder="Unit (g, tsp...)"
                   value={row.unit}
-                  onChange={(e) => updateAddedRow(idx, { unit: e.target.value })}
+                  onChange={(e) =>
+                    updateAddedRow(idx, { unit: e.target.value.replace(/\d/g, "") })
+                  }
                   className="sm:col-span-2 rounded-lg border border-stone-300 px-2 py-1.5 text-sm"
                 />
                 <label className="sm:col-span-2 flex items-center gap-1 text-xs text-stone-600">

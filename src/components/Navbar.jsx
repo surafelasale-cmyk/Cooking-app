@@ -30,21 +30,23 @@ export default function Navbar({ userProfile = null }) {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-stone-200 bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-[#2A2A25] bg-[#121210]/90 backdrop-blur-md">
       <nav
         aria-label="Main navigation"
         className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8"
       >
         <Link
           href="/"
-          className="flex items-center gap-2 font-semibold text-stone-900 hover:text-orange-600 focus:outline-none focus:ring-2 focus:ring-orange-500 rounded-md px-1"
+          className="flex items-center gap-2.5 font-editorial text-lg font-semibold tracking-tight text-[#F4F4F0] hover:text-[#D4A373] transition-colors focus:outline-none focus:ring-2 focus:ring-[#C86D51] rounded-md px-1"
         >
-          <ChefHat className="h-6 w-6 text-orange-600" aria-hidden="true" />
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#C86D51]/20 border border-[#C86D51]/40">
+            <ChefHat className="h-4 w-4 text-[#E5987E]" aria-hidden="true" />
+          </span>
           <span>Cooking App</span>
         </Link>
 
-        {/* Desktop links */}
-        <div className="hidden md:flex items-center gap-1">
+        {/* Desktop links (lg+ so tablets get the clean drawer without wrapping) */}
+        <div className="hidden lg:flex items-center gap-1">
           {NAV_LINKS.map((link) => {
             if (link.href === "/admin" && userProfile?.role !== "super_admin") {
               return null;
@@ -58,10 +60,10 @@ export default function Navbar({ userProfile = null }) {
                 key={link.href}
                 href={link.href}
                 aria-current={active ? "page" : undefined}
-                className={`rounded-md px-3 py-2 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-orange-500 ${
+                className={`rounded-full px-3 py-1.5 text-xs font-medium tracking-wide transition-colors focus:outline-none focus:ring-2 focus:ring-[#C86D51] ${
                   active
-                    ? "bg-orange-50 text-orange-700"
-                    : "text-stone-600 hover:bg-stone-100 hover:text-stone-900"
+                    ? "bg-[#C86D51]/20 text-[#F4F4F0] border border-[#C86D51]/40"
+                    : "text-[#9E9E96] hover:bg-[#22221E] hover:text-[#F4F4F0]"
                 }`}
               >
                 {link.label}
@@ -70,17 +72,17 @@ export default function Navbar({ userProfile = null }) {
           })}
 
           {userProfile ? (
-            <div className="ml-2 flex items-center gap-2">
+            <div className="ml-3 flex items-center gap-2 border-l border-[#2A2A25] pl-3">
               <Link
                 href={userProfile.id ? `/profile/${userProfile.id}` : "/settings"}
-                className="text-sm font-medium text-stone-700 hover:text-orange-600 px-2"
+                className="text-xs font-medium text-[#D4A373] hover:text-[#F4F4F0] px-1.5 transition-colors"
               >
                 {userProfile.display_name}
               </Link>
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-50"
+                className="rounded-full border border-[#30302A] bg-[#1A1A17] px-3 py-1.5 text-xs font-medium text-[#E6E6DE] hover:border-[#C86D51]/60 hover:text-[#F4F4F0] transition-colors"
               >
                 Sign out
               </button>
@@ -88,21 +90,21 @@ export default function Navbar({ userProfile = null }) {
           ) : (
             <Link
               href="/login"
-              className="ml-2 rounded-lg bg-orange-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-orange-500"
+              className="ml-3 rounded-full bg-[#C86D51] px-4 py-1.5 text-xs font-semibold tracking-wide text-[#121210] hover:bg-[#D4A373] transition-colors focus:outline-none focus:ring-2 focus:ring-[#D4A373]"
             >
               Sign in
             </Link>
           )}
         </div>
 
-        {/* Mobile menu button */}
+        {/* Mobile & tablet menu button */}
         <button
           type="button"
           onClick={() => setMenuOpen((prev) => !prev)}
           aria-expanded={menuOpen}
           aria-controls="mobile-nav-menu"
           aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
-          className="md:hidden rounded-md p-2 text-stone-600 hover:bg-stone-100 hover:text-stone-900 focus:outline-none focus:ring-2 focus:ring-orange-500"
+          className="lg:hidden rounded-md p-2 text-[#9E9E96] hover:bg-[#22221E] hover:text-[#F4F4F0] focus:outline-none focus:ring-2 focus:ring-[#C86D51]"
         >
           {menuOpen ? (
             <X className="h-6 w-6" aria-hidden="true" />
@@ -112,11 +114,11 @@ export default function Navbar({ userProfile = null }) {
         </button>
       </nav>
 
-      {/* Mobile links */}
+      {/* Mobile & tablet drawer */}
       {menuOpen && (
         <div
           id="mobile-nav-menu"
-          className="md:hidden border-t border-stone-200 bg-white px-4 py-3 space-y-1"
+          className="lg:hidden border-t border-[#2A2A25] bg-[#151512] px-4 py-3 space-y-1 shadow-xl"
         >
           {NAV_LINKS.map((link) => {
             if (link.href === "/admin" && userProfile?.role !== "super_admin") {
@@ -132,10 +134,10 @@ export default function Navbar({ userProfile = null }) {
                 href={link.href}
                 onClick={() => setMenuOpen(false)}
                 aria-current={active ? "page" : undefined}
-                className={`block rounded-md px-3 py-2 text-sm font-medium ${
+                className={`block rounded-lg px-3 py-2 text-sm font-medium ${
                   active
-                    ? "bg-orange-50 text-orange-700"
-                    : "text-stone-700 hover:bg-stone-100"
+                    ? "bg-[#C86D51]/20 text-[#F4F4F0] border border-[#C86D51]/40"
+                    : "text-[#C9C9BE] hover:bg-[#22221E]"
                 }`}
               >
                 {link.label}
@@ -146,7 +148,7 @@ export default function Navbar({ userProfile = null }) {
             <button
               type="button"
               onClick={handleSignOut}
-              className="mt-2 block w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-center text-sm font-medium text-stone-700 hover:bg-stone-50"
+              className="mt-2 block w-full rounded-full border border-[#30302A] bg-[#1A1A17] px-3 py-2 text-center text-sm font-medium text-[#F4F4F0] hover:border-[#C86D51]"
             >
               Sign out ({userProfile.display_name})
             </button>
@@ -154,7 +156,7 @@ export default function Navbar({ userProfile = null }) {
             <Link
               href="/login"
               onClick={() => setMenuOpen(false)}
-              className="mt-2 block rounded-lg bg-orange-600 px-3 py-2 text-center text-sm font-medium text-white hover:bg-orange-700"
+              className="mt-2 block rounded-full bg-[#C86D51] px-3 py-2 text-center text-sm font-semibold text-[#121210] hover:bg-[#D4A373]"
             >
               Sign in
             </Link>

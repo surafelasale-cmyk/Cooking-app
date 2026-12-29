@@ -1,6 +1,10 @@
 import { createClient } from "@/lib/supabase/server";
 import AddIngredientForm from "@/components/AddIngredientForm";
+import SectionHero from "@/components/SectionHero";
 import { EmptyState } from "@/components/States";
+import { IMAGES } from "@/lib/images";
+
+export const dynamic = "force-dynamic";
 
 export default async function IngredientsPage() {
   const supabase = await createClient();
@@ -10,32 +14,36 @@ export default async function IngredientsPage() {
     .order("canonical_name", { ascending: true });
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold text-stone-900">Ingredients</h1>
-        <p className="mt-1 text-sm text-stone-600">
-          Shared ingredient database used for matching, scaling, and unit conversions.
-        </p>
-      </div>
+    <div className="space-y-6">
+      <SectionHero
+        image={IMAGES.ingredients}
+        alt="Fresh produce on dark wooden board"
+        eyebrow="Shared Pantry Catalog"
+        accentColor="text-[#8A9A86]"
+        title="Ingredients"
+        description="Structured ingredient database powering matching, serving scaling, unit conversions, and allergen alerts."
+      />
 
       <AddIngredientForm existingIngredients={ingredients || []} />
 
-      <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800">
+      <div className="rounded-xl border border-[#D4A373]/30 bg-[#D4A373]/10 px-4 py-3 text-xs text-[#E6C39C]">
         Allergen disclaimer: allergen tags are community-maintained and may be incomplete.
       </div>
 
       {ingredients?.length ? (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
           {ingredients.map((ing) => (
-            <div key={ing.id} className="rounded-xl border border-stone-200 bg-white p-4">
-              <div className="flex items-center justify-between">
-                <span className="font-semibold text-stone-900">{ing.canonical_name}</span>
-                <span className="rounded bg-stone-100 px-2 py-0.5 text-xs text-stone-600">
+            <div key={ing.id} className="rounded-xl border border-[#2A2A25] bg-[#1A1A17] p-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-semibold text-[#F4F4F0] truncate">
+                  {ing.canonical_name}
+                </span>
+                <span className="rounded-full bg-[#24241F] px-2.5 py-0.5 text-[11px] uppercase text-[#D4A373] shrink-0">
                   {ing.default_unit}
                 </span>
               </div>
               {ing.ingredient_aliases?.length > 0 && (
-                <p className="mt-1 text-xs text-stone-500">
+                <p className="mt-1 text-xs text-[#9E9E96]">
                   Also: {ing.ingredient_aliases.map((a) => a.alias).join(", ")}
                 </p>
               )}
@@ -44,7 +52,7 @@ export default async function IngredientsPage() {
                   {ing.allergen_tags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-full bg-red-50 px-2 py-0.5 text-xs text-red-700"
+                      className="rounded-full bg-red-500/15 border border-red-500/30 px-2 py-0.5 text-[11px] text-red-300"
                     >
                       {tag}
                     </span>

@@ -3,8 +3,10 @@ import { createClient } from "@/lib/supabase/server";
 import CookingModeClient from "@/components/CookingModeClient";
 import { EmptyState } from "@/components/States";
 
-export default async function CookPage({ params }) {
+export default async function CookPage({ params, searchParams }) {
   const { id } = await params;
+  const sp = await searchParams;
+  const requestedVersionId = sp?.version || null;
   const supabase = await createClient();
   const {
     data: { user },
@@ -25,7 +27,8 @@ export default async function CookPage({ params }) {
     .is("deleted_at", null)
     .single();
 
-  const version = dish?.recipe_versions?.[0];
+  const versions = dish?.recipe_versions || [];
+  const version = versions.find((v) => v.id === requestedVersionId) || versions[0];
   if (!dish || !version) {
     return (
       <EmptyState

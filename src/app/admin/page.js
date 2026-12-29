@@ -1,7 +1,11 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import AdminControls from "@/components/AdminControls";
+import SectionHero from "@/components/SectionHero";
 import { EmptyState } from "@/components/States";
+import { IMAGES } from "@/lib/images";
+
+export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
   const supabase = await createClient();
@@ -17,7 +21,7 @@ export default async function AdminPage() {
         action={
           <Link
             href="/login"
-            className="rounded-lg bg-orange-600 px-4 py-2 text-sm font-medium text-white"
+            className="rounded-full bg-[#C86D51] px-5 py-2 text-sm font-semibold text-[#121210]"
           >
             Sign in
           </Link>
@@ -61,33 +65,41 @@ export default async function AdminPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold text-stone-900">Admin Dashboard</h1>
+      <SectionHero
+        image={IMAGES.admin}
+        alt="Dramatic dark culinary kitchen backdrop"
+        eyebrow="Owner Control Room"
+        accentColor="text-[#D4A373]"
+        title="Admin Dashboard"
+        description="Approve friends, rotate invite tokens, monitor audit logs, and export your full cookbook backup."
+      >
         <a
           href="/api/admin/export"
-          className="rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-stone-800 hover:bg-stone-50"
+          className="inline-flex rounded-full border border-[#D4A373]/50 bg-[#D4A373]/15 px-5 py-2 text-xs font-semibold uppercase tracking-wider text-[#E6C39C] hover:bg-[#D4A373]/25"
         >
           Export data (JSON)
         </a>
-      </div>
+      </SectionHero>
 
       <AdminControls pending={pending || []} inviteLinks={inviteLinks || []} />
 
-      <section className="rounded-2xl border border-stone-200 bg-white p-6 space-y-3">
-        <h2 className="text-lg font-semibold text-stone-900">Recent audit logs</h2>
+      <section className="rounded-2xl border border-[#2A2A25] bg-[#1A1A17] p-6 space-y-3">
+        <h2 className="font-editorial text-xl font-semibold text-[#F4F4F0]">
+          Recent audit logs
+        </h2>
         {logs?.length ? (
-          <ul className="divide-y divide-stone-100 text-sm">
+          <ul className="divide-y divide-[#262621] text-sm">
             {logs.map((log) => (
-              <li key={log.id} className="flex justify-between py-2">
-                <span className="font-mono text-xs text-stone-800">{log.action}</span>
-                <span className="text-xs text-stone-500">
+              <li key={log.id} className="flex flex-wrap justify-between gap-2 py-2.5">
+                <span className="font-mono text-xs text-[#E5987E]">{log.action}</span>
+                <span className="text-xs text-[#9E9E96]">
                   {new Date(log.created_at).toLocaleString()}
                 </span>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-stone-500">No audit logs recorded yet.</p>
+          <p className="text-sm text-[#9E9E96]">No audit logs recorded yet.</p>
         )}
       </section>
     </div>

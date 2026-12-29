@@ -28,10 +28,20 @@ export default async function ProfilePage({ params }) {
     .is("deleted_at", null)
     .order("created_at", { ascending: false });
 
-  const { data: saved } = await supabase
+  const { data: savedRaw } = await supabase
     .from("saved_recipes")
-    .select("version_id, recipe_versions(id, version_name, dishes(id, title))")
+    .select(
+      "version_id, recipe_versions(id, version_name, deleted_at, dishes(id, title, deleted_at))"
+    )
     .eq("user_id", id);
+
+  const saved = (savedRaw || []).filter(
+    (item) =>
+      item.recipe_versions &&
+      !item.recipe_versions.deleted_at &&
+      item.recipe_versions.dishes &&
+      !item.recipe_versions.dishes.deleted_at
+  );
 
   return (
     <div className="space-y-8">

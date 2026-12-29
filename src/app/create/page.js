@@ -1,7 +1,11 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import CreateDishForm from "@/components/CreateDishForm";
+import SectionHero from "@/components/SectionHero";
 import { EmptyState } from "@/components/States";
+import { IMAGES } from "@/lib/images";
+
+export const dynamic = "force-dynamic";
 
 export default async function CreatePage() {
   const supabase = await createClient();
@@ -12,14 +16,21 @@ export default async function CreatePage() {
   if (!user) {
     return (
       <div className="space-y-6">
-        <h1 className="text-2xl font-bold text-stone-900">Create a Dish</h1>
+        <SectionHero
+          image={IMAGES.create}
+          alt="Gourmet dish on dark wood"
+          eyebrow="Chef's Workbench"
+          accentColor="text-[#E5987E]"
+          title="Create a Dish"
+          description="Only approved users can create dishes and publish recipe versions."
+        />
         <EmptyState
           title="Sign in required"
-          description="Only approved users can create dishes and recipe versions."
+          description="Sign in to publish dishes and build versions with friends."
           action={
             <Link
               href="/login"
-              className="rounded-lg bg-orange-600 px-4 py-2 text-sm font-medium text-white hover:bg-orange-700"
+              className="rounded-full bg-[#C86D51] px-5 py-2 text-sm font-semibold text-[#121210] hover:bg-[#D4A373]"
             >
               Sign in
             </Link>
@@ -39,12 +50,14 @@ export default async function CreatePage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-stone-900">Create a Dish</h1>
-        <p className="mt-1 text-sm text-stone-600">
-          Create the main dish and publish its first version with an automatic revision snapshot.
-        </p>
-      </div>
+      <SectionHero
+        image={IMAGES.create}
+        alt="Gourmet burger on dark wood"
+        eyebrow="Chef's Workbench"
+        accentColor="text-[#E5987E]"
+        title="Create a Dish"
+        description="Build the main dish and publish its first version with fraction support (1/4, 1 1/2) and an automatic revision snapshot."
+      />
       <CreateDishForm categories={categories || []} ingredients={ingredients || []} />
     </div>
   );

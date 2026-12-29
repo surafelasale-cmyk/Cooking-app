@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { extractYouTubeId } from "@/lib/youtube";
 
 function parseAmount(raw) {
   if (raw == null) return null;
@@ -22,6 +23,15 @@ function parseAmount(raw) {
   }
   const num = Number(s);
   return Number.isFinite(num) ? num : null;
+}
+
+function validateUnit(raw) {
+  const unit = String(raw || "").trim();
+  if (!unit) return "g";
+  if (/\d/.test(unit)) {
+    return null;
+  }
+  return unit;
 }
 
 function slugify(text) {
@@ -46,6 +56,10 @@ export async function createDishWithVersion(formData) {
   const title = (formData.get("title") || "").trim();
   const description = (formData.get("description") || "").trim();
   const categoryId = formData.get("categoryId") || null;
+  const youtubeUrlRaw = (formData.get("youtubeUrl") || "").trim();
+  if (youtubeUrlRaw && !extractYouTubeId(youtubeUrlRaw)) {
+    return { error: "Enter a valid YouTube link (youtube.com/watch?v=..., youtu.be/..., or /shorts/...)." };
+  }
   const versionName = (formData.get("versionName") || "Classic").trim();
   const servings = Number(formData.get("servings") || 4);
   const prepTimeMin = Number(formData.get("prepTimeMin") || 0);
@@ -64,6 +78,15 @@ export async function createDishWithVersion(formData) {
     return { error: "Invalid ingredients list." };
   }
 
+  // Validate units BEFORE creating the dish so invalid input never leaves an orphan row
+  for (const item of ingredientsList) {
+    if (item.unit && /\d/.test(String(item.unit))) {
+      return {
+        error: `Invalid unit "${item.unit}" — units cannot contain numbers (use g, kg, ml, L, tsp, tbsp, cup, piece, slice, pinch).`,
+      };
+    }
+  }
+
   // 1. Create parent dish
   const { data: dish, error: dishErr } = await supabase
     .from("dishes")
@@ -72,6 +95,7 @@ export async function createDishWithVersion(formData) {
       title,
       description: description || null,
       category_id: categoryId || null,
+      youtube_url: youtubeUrlRaw || null,
       author_id: user.id,
       language: "en",
     })
@@ -87,7 +111,7 @@ export async function createDishWithVersion(formData) {
         dish_id: dish.id,
         ingredient_id: item.ingredientId,
         amount: parseAmount(item.amount),
-        unit: item.unit || "g",
+        unit: validateUnit(item.unit) || "g",
         is_optional: Boolean(item.isOptional),
         preparation: item.preparation || null,
         scaling_rule: item.scalingRule || "proportional",
@@ -196,6 +220,11 @@ export async function updateDish(dishId, formData) {
 
   const title = (formData.get("title") || "").trim();
   const description = (formData.get("description") || "").trim();
+  const categoryId = (formData.get("categoryId") || "").trim() || null;
+  const youtubeUrlRaw = (formData.get("youtubeUrl") || "").trim();
+  if (youtubeUrlRaw && !extractYouTubeId(youtubeUrlRaw)) {
+    return { error: "Enter a valid YouTube link (youtube.com/watch?v=..., youtu.be/..., or /shorts/...)." };
+  }
   if (title.length < 2) return { error: "Enter a dish name." };
 
   const { error } = await supabase
@@ -203,6 +232,8 @@ export async function updateDish(dishId, formData) {
     .update({
       title,
       description: description || null,
+      category_id: categoryId,
+      youtube_url: youtubeUrlRaw || null,
       updated_at: new Date().toISOString(),
     })
     .eq("id", dishId);
@@ -224,12 +255,17 @@ export async function updateDish(dishId, formData) {
 
     const addedList = JSON.parse(addedRaw);
     if (Array.isArray(addedList) && addedList.length > 0) {
+      for (const item of addedList) {
+        if (item.unit && /\d/.test(String(item.unit))) {
+          return { error: `Invalid unit "${item.unit}" — units cannot contain numbers.` };
+        }
+      }
       await supabase.from("dish_ingredients").upsert(
         addedList.map((item) => ({
           dish_id: dishId,
           ingredient_id: item.ingredientId,
           amount: parseAmount(item.amount),
-          unit: item.unit || "g",
+          unit: validateUnit(item.unit) || "g",
           is_optional: Boolean(item.isOptional),
         })),
         { onConflict: "dish_id,ingredient_id" }
@@ -296,6 +332,11 @@ export async function createVersionForDish(dishId, formData) {
   if (verErr) return { error: verErr.message };
 
   if (changesList.length > 0) {
+    for (const c of changesList) {
+      if (c.changeType !== "remove" && c.unit && /\d/.test(String(c.unit))) {
+        return { error: `Invalid unit "${c.unit}" — units cannot contain numbers.` };
+      }
+    }
     const { error: chgErr } = await supabase
       .from("version_ingredient_changes")
       .insert(
@@ -304,7 +345,7 @@ export async function createVersionForDish(dishId, formData) {
           ingredient_id: c.ingredientId,
           change_type: c.changeType, // "add" | "remove"
           amount: c.changeType === "remove" ? null : parseAmount(c.amount),
-          unit: c.changeType === "remove" ? null : c.unit || "g",
+          unit: c.changeType === "remove" ? null : validateUnit(c.unit) || "g",
           is_optional: Boolean(c.isOptional),
         }))
       );

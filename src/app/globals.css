@@ -1,18 +1,173 @@
 @import "tailwindcss";
 
 :root {
-  --background: #fafaf9;
-  --foreground: #1c1917;
-  --surface: #ffffff;
-  --border: #e7e5e4;
-  --muted: #57534e;
-  --accent: #ea580c;
-  --accent-hover: #c2410c;
+  --background: #121210;
+  --foreground: #f4f4f0;
+  --surface: #1a1a17;
+  --surface-elevated: #22221e;
+  --border: #2a2a25;
+  --muted: #9e9e96;
+  --accent: #c86d51;
+  --accent-hover: #b55a3e;
+  --saffron: #d4a373;
+  --olive: #8a9a86;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-playfair), Georgia, Cambria, serif;
+}
+
+html {
+  color-scheme: dark;
+  background-color: var(--background);
+  color: var(--foreground);
 }
 
 body {
   background-color: var(--background);
   color: var(--foreground);
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    sans-serif;
+  font-family: var(--font-sans);
+}
+
+h1,
+h2,
+.font-editorial {
+  font-family: var(--font-serif);
+}
+
+/* Form controls stay dark and legible everywhere */
+input,
+select,
+textarea {
+  color-scheme: dark;
+}
+
+/* Paper-thin editorial scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #121210;
+}
+::-webkit-scrollbar-thumb {
+  background: #2f2f29;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #46463d;
+}
+
+/* Subtle automatic dark-theme bridge so existing light utility classes harmonize cleanly */
+.dark-editorial .bg-white {
+  background-color: #1a1a17 !important;
+}
+.dark-editorial .bg-white\/95 {
+  background-color: rgba(18, 18, 16, 0.92) !important;
+}
+.dark-editorial .bg-stone-50 {
+  background-color: #151512 !important;
+}
+.dark-editorial .bg-stone-100 {
+  background-color: #24241f !important;
+}
+.dark-editorial .bg-stone-900 {
+  background-color: #c86d51 !important;
+}
+.dark-editorial .bg-stone-900:hover {
+  background-color: #b55a3e !important;
+}
+.dark-editorial .border-stone-200,
+.dark-editorial .border-stone-300,
+.dark-editorial .border-stone-100 {
+  border-color: #2a2a25 !important;
+}
+.dark-editorial .divide-stone-100 > :not(:first-child) {
+  border-color: #262621 !important;
+}
+.dark-editorial .text-stone-900 {
+  color: #f4f4f0 !important;
+}
+.dark-editorial .text-stone-800 {
+  color: #e6e6de !important;
+}
+.dark-editorial .text-stone-700 {
+  color: #c9c9be !important;
+}
+.dark-editorial .text-stone-600,
+.dark-editorial .text-stone-500 {
+  color: #9e9e96 !important;
+}
+.dark-editorial .text-stone-400 {
+  color: #77776f !important;
+}
+.dark-editorial .bg-orange-600 {
+  background-color: #c86d51 !important;
+}
+.dark-editorial .bg-orange-600:hover {
+  background-color: #b55a3e !important;
+}
+.dark-editorial .bg-orange-50 {
+  background-color: rgba(200, 109, 81, 0.16) !important;
+}
+.dark-editorial .bg-orange-100 {
+  background-color: rgba(200, 109, 81, 0.22) !important;
+}
+.dark-editorial .text-orange-600,
+.dark-editorial .text-orange-700 {
+  color: #e5987e !important;
+}
+.dark-editorial .bg-amber-50 {
+  background-color: rgba(212, 163, 115, 0.12) !important;
+}
+.dark-editorial .border-amber-200,
+.dark-editorial .border-amber-300 {
+  border-color: rgba(212, 163, 115, 0.35) !important;
+}
+.dark-editorial .text-amber-700,
+.dark-editorial .text-amber-800,
+.dark-editorial .text-amber-900 {
+  color: #e6c39c !important;
+}
+.dark-editorial .bg-emerald-50 {
+  background-color: rgba(138, 154, 134, 0.16) !important;
+}
+.dark-editorial .border-emerald-200 {
+  border-color: rgba(138, 154, 134, 0.35) !important;
+}
+.dark-editorial .text-emerald-700,
+.dark-editorial .text-emerald-800,
+.dark-editorial .text-emerald-900 {
+  color: #b6c8b2 !important;
+}
+.dark-editorial .bg-red-50 {
+  background-color: rgba(200, 81, 81, 0.14) !important;
+}
+.dark-editorial .border-red-200,
+.dark-editorial .border-red-300 {
+  border-color: rgba(200, 81, 81, 0.35) !important;
+}
+.dark-editorial .text-red-700,
+.dark-editorial .text-red-800,
+.dark-editorial .text-red-900 {
+  color: #f0a4a4 !important;
+}
+.dark-editorial .hover\:bg-stone-50:hover,
+.dark-editorial .hover\:bg-stone-100:hover {
+  background-color: #24241f !important;
+}
+.dark-editorial .hover\:border-orange-300:hover {
+  border-color: #c86d51 !important;
+}
+.dark-editorial input:not([type="checkbox"]):not([type="radio"]),
+.dark-editorial select,
+.dark-editorial textarea {
+  background-color: #151512 !important;
+  color: #f4f4f0 !important;
+  border-color: #30302a !important;
+}
+.dark-editorial input::placeholder,
+.dark-editorial textarea::placeholder {
+  color: #77776f !important;
 }

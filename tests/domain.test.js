@@ -34,6 +34,32 @@ describe("Cooking Assistant — matching", () => {
     expect(res.exactMatches[0].matchPercent).toBe(100);
   });
 
+  it("matches plurals and aliases accurately", () => {
+    const pluralRecipes = [
+      {
+        id: "d2",
+        title: "Omelette",
+        versionId: "v2",
+        versionName: "Classic",
+        difficulty: "easy",
+        cookTimeMin: 10,
+        ingredients: [
+          { name: "Eggs", amount: 2, unit: "piece" },
+          { name: "Spring onion", aliases: ["scallion"], amount: 1, unit: "piece" },
+        ],
+      },
+    ];
+    const res = matchRecipesByIngredients(
+      [
+        { name: "egg", amountType: "boolean" },
+        { name: "scallions", amountType: "boolean" },
+      ],
+      pluralRecipes
+    );
+    expect(res.exactMatches).toHaveLength(1);
+    expect(res.exactMatches[0].matchPercent).toBe(100);
+  });
+
   it("only counts a swap after user accepts it", () => {
     const unaccepted = matchRecipesByIngredients(
       [
@@ -71,6 +97,16 @@ describe("Scaling & Units", () => {
     );
     expect(scaled[0].scaledAmount).toBe(200);
     expect(scaled[1].scaledAmount).toBe(1);
+    expect(scaled[1].gramEquivalent).toBe(50);
+
+    const fractionalEggs = scaleIngredients(
+      [{ name: "egg", amount: 1, unit: "piece", scalingRule: "whole_units" }],
+      2,
+      3
+    );
+    expect(fractionalEggs[0].scaledAmount).toBe(2);
+    expect(fractionalEggs[0].gramEquivalent).toBe(75);
+    expect(fractionalEggs[0].warning).toContain("75 g");
   });
 
   it("does not blindly double cooking time when servings double", () => {
