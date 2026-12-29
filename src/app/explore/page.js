@@ -4,10 +4,13 @@ import { createClient } from "@/lib/supabase/server";
 import { EmptyState } from "@/components/States";
 import SectionHero from "@/components/SectionHero";
 import { IMAGES, getDishCoverImage } from "@/lib/images";
+import { getLocale } from "@/lib/i18n";
+import { translateFoodText, translateDifficulty } from "@/lib/amharicNames";
 
 export const dynamic = "force-dynamic";
 
 export default async function ExplorePage({ searchParams }) {
+  const locale = await getLocale();
   const params = await searchParams;
   const q = (params?.q || "").trim();
   const difficulty = (params?.difficulty || "").trim();
@@ -69,9 +72,13 @@ export default async function ExplorePage({ searchParams }) {
       <SectionHero
         image={IMAGES.explore}
         alt="Dark moody ramen bowl"
-        eyebrow="Community Cookbook"
-        title="Explore Recipes"
-        description="Search dishes and versions, filter by time, category, or difficulty, and discover top-rated favorites."
+        eyebrow={locale === "am" ? "የጋራ የምግብ ደብተር" : "Community Cookbook"}
+        title={locale === "am" ? "ምግቦች" : "Explore Recipes"}
+        description={
+          locale === "am"
+            ? "ምግቦችን በስም፣ በዓይነት፣ በሰዓት ወይም በቅለት ፈልግ።"
+            : "Search dishes and versions, filter by time, category, or difficulty, and discover top-rated favorites."
+        }
       >
         <Link
           href="/create"
@@ -166,7 +173,7 @@ export default async function ExplorePage({ searchParams }) {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#1A1A17] via-[#1A1A17]/20 to-transparent" />
                   <span className="absolute top-3 left-3 rounded-full border border-[#D4A373]/40 bg-[#121210]/80 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#D4A373]">
-                    {dish.categories?.name || "General"}
+                    {translateFoodText(dish.categories?.name || "General", locale)}
                   </span>
                   {avg && (
                     <span className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-[#121210]/80 px-2 py-0.5 text-xs font-medium text-[#D4A373]">
@@ -179,7 +186,7 @@ export default async function ExplorePage({ searchParams }) {
                 <div className="flex flex-1 flex-col justify-between p-5 min-w-0">
                   <div className="min-w-0">
                     <h2 className="font-editorial text-lg font-semibold text-[#F4F4F0] group-hover:text-[#E5987E] transition-colors break-words">
-                      {dish.title}
+                      {translateFoodText(dish.title, locale)}
                     </h2>
                     {dish.description && (
                       <p className="mt-1 line-clamp-2 text-xs text-[#9E9E96]">
@@ -192,7 +199,7 @@ export default async function ExplorePage({ searchParams }) {
                       {dish.profiles?.display_name || "Deleted user"}
                     </span>
                     <div className="flex items-center gap-2 shrink-0">
-                      {v && <span>{v.difficulty}</span>}
+                      {v && <span>{translateDifficulty(v.difficulty, locale)}</span>}
                       {v && (
                         <span className="inline-flex items-center gap-1 text-[#D4A373]">
                           <Clock className="h-3 w-3" aria-hidden="true" />

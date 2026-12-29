@@ -10,10 +10,12 @@ import {
 import { scaleIngredients, estimateCookingTime } from "@/lib/domain/scaling";
 import { convertTemperature } from "@/lib/domain/units";
 import { getDishCoverImage } from "@/lib/images";
+import { translateFoodText, translateUnit } from "@/lib/amharicNames";
 
 export default function CookingAssistantClient({
   recipes = [],
   allIngredients = [],
+  locale = "en",
 }) {
   const [mode, setMode] = useState("ingredients"); // "ingredients" | "dish"
 
@@ -154,9 +156,9 @@ export default function CookingAssistantClient({
                     href={`/recipes/${r.id}?version=${r.versionId}`}
                     className="font-editorial text-lg font-semibold text-[#F4F4F0] hover:text-[#E5987E]"
                   >
-                    {r.title}{" "}
+                    {translateFoodText(r.title, locale)}{" "}
                     <span className="font-sans text-xs font-normal text-[#D4A373]">
-                      ({r.versionName})
+                      ({translateFoodText(r.versionName, locale)})
                     </span>
                   </Link>
                 </div>
@@ -349,7 +351,7 @@ export default function CookingAssistantClient({
                       onClick={() => addIngredientName(ing.canonical_name)}
                       className="rounded-full border border-[#30302A] bg-[#151512] px-3 py-1 text-xs text-[#C9C9BE] hover:border-[#D4A373] hover:text-[#F4F4F0]"
                     >
-                      + {ing.canonical_name}
+                      + {translateFoodText(ing.canonical_name, locale)}
                     </button>
                   ))}
                 </div>
@@ -447,7 +449,7 @@ export default function CookingAssistantClient({
                   >
                     {recipes.map((r) => (
                       <option key={r.versionId} value={r.versionId}>
-                        {r.title} ({r.versionName}) — base {r.servings} servings
+                        {translateFoodText(r.title, locale)} ({translateFoodText(r.versionName, locale)}) — {r.servings}
                       </option>
                     ))}
                   </select>
@@ -525,7 +527,9 @@ export default function CookingAssistantClient({
                     className="flex flex-wrap items-center justify-between gap-2 py-3"
                   >
                     <div>
-                      <span className="font-medium text-[#F4F4F0]">{ing.name}</span>
+                      <span className="font-medium text-[#F4F4F0]">
+                        {translateFoodText(ing.name, locale)}
+                      </span>
                       {ing.isOptional && (
                         <span className="ml-1.5 text-xs text-[#9E9E96]">
                           (optional)
@@ -540,8 +544,8 @@ export default function CookingAssistantClient({
                     <div className="text-right">
                       <span className="text-base font-semibold text-[#D4A373]">
                         {showGrams
-                          ? `${ing.gramEquivalent} g`
-                          : `${ing.displayAmount} ${ing.displayUnit ? ing.displayUnit : ""}`}
+                          ? `${ing.gramEquivalent} ${translateUnit("g", locale)}`
+                          : `${ing.displayAmount} ${ing.displayUnit ? translateUnit(ing.displayUnit, locale) : ""}`}
                       </span>
                       {showGrams && (
                         <span className="ml-1.5 text-[11px] text-[#9E9E96]">

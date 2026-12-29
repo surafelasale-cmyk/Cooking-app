@@ -11,6 +11,7 @@ import {
 import { createClient } from "@/lib/supabase/server";
 import { IMAGES, getDishCoverImage } from "@/lib/images";
 import { getLocale, getMessages } from "@/lib/i18n";
+import { translateFoodText, translateDifficulty } from "@/lib/amharicNames";
 import LanguageToggle from "@/components/LanguageToggle";
 
 export const dynamic = "force-dynamic";
@@ -30,10 +31,13 @@ function computeDishStats(dish) {
   return { ratingCount, avgRating, firstVersion, totalTime, versionCount: versions.length };
 }
 
-function DishCard({ dish }) {
+function DishCard({ dish, locale = "en" }) {
   const { ratingCount, avgRating, firstVersion, totalTime, versionCount } =
     computeDishStats(dish);
   const imgSrc = getDishCoverImage(dish.title, dish.categories?.name);
+  const displayTitle = translateFoodText(dish.title, locale);
+  const displayCat = translateFoodText(dish.categories?.name || "Signature", locale);
+  const displayDiff = firstVersion ? translateDifficulty(firstVersion.difficulty, locale) : "";
 
   return (
     <Link
@@ -48,7 +52,7 @@ function DishCard({ dish }) {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#1A1A17] via-[#1A1A17]/20 to-transparent" />
         <span className="absolute top-3 left-3 rounded-full border border-[#D4A373]/40 bg-[#121210]/80 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#D4A373] backdrop-blur-sm">
-          {dish.categories?.name || "Signature"}
+          {displayCat}
         </span>
         {ratingCount > 0 && (
           <span className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-[#121210]/80 px-2 py-0.5 text-xs font-medium text-[#D4A373] backdrop-blur-sm">
@@ -61,7 +65,7 @@ function DishCard({ dish }) {
       <div className="flex flex-1 flex-col justify-between p-4 sm:p-5 min-w-0">
         <div className="min-w-0">
           <h3 className="font-editorial text-lg font-semibold text-[#F4F4F0] group-hover:text-[#E5987E] transition-colors break-words">
-            {dish.title}
+            {displayTitle}
           </h3>
           {dish.description && (
             <p className="mt-1 line-clamp-2 text-xs text-[#9E9E96]">{dish.description}</p>
@@ -73,7 +77,7 @@ function DishCard({ dish }) {
             {dish.profiles?.display_name || "Deleted user"}
           </span>
           <div className="flex items-center gap-2 shrink-0">
-            {firstVersion && <span>{firstVersion.difficulty}</span>}
+            {firstVersion && <span>{displayDiff}</span>}
             {totalTime != null && (
               <span className="inline-flex items-center gap-1 text-[#D4A373]">
                 <Clock className="h-3 w-3" aria-hidden="true" />
@@ -262,7 +266,7 @@ export default async function HomePage() {
                 href={`/explore?category=${encodeURIComponent(cat.id)}`}
                 className="rounded-full border border-[#2A2A25] bg-[#1A1A17] px-4 py-2 text-xs font-medium tracking-wide text-[#E6E6DE] transition hover:border-[#C86D51] hover:bg-[#C86D51]/15 hover:text-[#F4F4F0]"
               >
-                {cat.name}
+                {translateFoodText(cat.name, locale)}
               </Link>
             ))}
           </div>
@@ -295,7 +299,7 @@ export default async function HomePage() {
         {recentlyAdded.length > 0 ? (
           <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
             {recentlyAdded.map((dish, idx) => (
-              <DishCard key={dish.id} dish={dish} index={idx} />
+              <DishCard key={dish.id} dish={dish} index={idx} locale={locale} />
             ))}
           </div>
         ) : (
@@ -360,7 +364,7 @@ export default async function HomePage() {
         {popularDishes.length > 0 ? (
           <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
             {popularDishes.map((dish, idx) => (
-              <DishCard key={dish.id} dish={dish} index={idx + 1} />
+              <DishCard key={dish.id} dish={dish} index={idx + 1} locale={locale} />
             ))}
           </div>
         ) : (
@@ -412,10 +416,10 @@ export default async function HomePage() {
                       className="flex items-center justify-between gap-2 py-2.5 text-sm hover:text-[#E5987E] transition-colors"
                     >
                       <span className="font-medium text-[#F4F4F0] truncate">
-                        {item.recipe_versions?.dishes?.title || "Saved dish"}
+                        {translateFoodText(item.recipe_versions?.dishes?.title || "Saved dish", locale)}
                       </span>
                       <span className="text-xs text-[#9E9E96] shrink-0">
-                        {item.recipe_versions?.version_name}
+                        {translateFoodText(item.recipe_versions?.version_name, locale)}
                       </span>
                     </Link>
                   </li>
@@ -470,7 +474,7 @@ export default async function HomePage() {
                         className="flex items-center justify-between gap-2 py-2.5 text-sm hover:text-[#E5987E] transition-colors"
                       >
                         <span className="font-medium text-[#F4F4F0] truncate">
-                          {dish.title}
+                          {translateFoodText(dish.title, locale)}
                         </span>
                         <span className="text-xs text-[#9E9E96] shrink-0">
                           {count} {count === 1 ? t.version : t.versions}

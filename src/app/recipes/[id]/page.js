@@ -6,10 +6,17 @@ import DishOwnerActions from "@/components/DishOwnerActions";
 import { EmptyState } from "@/components/States";
 import { getDishCoverImage } from "@/lib/images";
 import { getYouTubeEmbedUrl, getYouTubeWatchUrl } from "@/lib/youtube";
+import { getLocale } from "@/lib/i18n";
+import {
+  translateFoodText,
+  translateUnit,
+  translateDifficulty,
+} from "@/lib/amharicNames";
 
 export const dynamic = "force-dynamic";
 
 export default async function RecipeDetailsPage({ params, searchParams }) {
+  const locale = await getLocale();
   const { id } = await params;
   const sp = await searchParams;
   const requestedVersionId = sp?.version || null;
@@ -179,15 +186,15 @@ export default async function RecipeDetailsPage({ params, searchParams }) {
         <div className="flex flex-wrap items-center gap-2 text-xs text-stone-500">
           {dish.categories?.name && (
             <span className="rounded bg-orange-50 px-2 py-0.5 text-orange-700 font-medium">
-              {dish.categories.name}
+              {translateFoodText(dish.categories.name, locale)}
             </span>
           )}
           <span>By {dish.profiles?.display_name || "Deleted user"}</span>
           {version && (
             <>
-              <span>· {version.version_name}</span>
-              <span className="capitalize">· {version.difficulty}</span>
-              <span>· {version.servings} servings</span>
+              <span>· {translateFoodText(version.version_name, locale)}</span>
+              <span className="capitalize">· {translateDifficulty(version.difficulty, locale)}</span>
+              <span>· {version.servings} {locale === "am" ? "ሰው" : "servings"}</span>
               <span>
                 · {(version.prep_time_min || 0) + (version.cook_time_min || 0)} min total
               </span>
@@ -198,7 +205,7 @@ export default async function RecipeDetailsPage({ params, searchParams }) {
         <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
             <h1 className="text-2xl sm:text-3xl font-bold text-stone-900 break-words">
-              {dish.title}
+              {translateFoodText(dish.title, locale)}
             </h1>
             {dish.description && (
               <p className="mt-2 text-sm sm:text-base text-stone-600">{dish.description}</p>
@@ -232,7 +239,7 @@ export default async function RecipeDetailsPage({ params, searchParams }) {
                       : "border border-stone-300 bg-stone-50 text-stone-700 hover:bg-stone-100"
                   }`}
                 >
-                  {v.version_name}
+                  {translateFoodText(v.version_name, locale)}
                 </Link>
               );
             })}
@@ -288,19 +295,25 @@ export default async function RecipeDetailsPage({ params, searchParams }) {
 
       <div className="grid gap-6 lg:gap-8 lg:grid-cols-3">
         <section className="rounded-xl border border-stone-200 bg-white p-5">
-          <h2 className="text-lg font-semibold text-stone-900">Ingredients</h2>
+          <h2 className="text-lg font-semibold text-stone-900">
+            {locale === "am" ? "ግብዓቶች" : "Ingredients"}
+          </h2>
           {effectiveIngredients.length > 0 ? (
             <ul className="mt-3 space-y-2 text-sm text-stone-700">
               {effectiveIngredients.map((item) => (
                 <li key={item.id} className="flex justify-between gap-2">
                   <span className="min-w-0 break-words">
-                    {item.ingredients?.canonical_name}
+                    {translateFoodText(item.ingredients?.canonical_name, locale)}
                     {item.is_optional && (
-                      <span className="ml-1 text-xs text-stone-400">(optional)</span>
+                      <span className="ml-1 text-xs text-stone-400">
+                        ({locale === "am" ? "አማራጭ" : "optional"})
+                      </span>
                     )}
                   </span>
                   <span className="font-medium text-stone-900 shrink-0">
-                    {item.amount ? `${item.amount} ${item.unit || ""}` : item.unit || ""}
+                    {item.amount
+                      ? `${item.amount} ${translateUnit(item.unit || "", locale)}`
+                      : translateUnit(item.unit || "", locale)}
                   </span>
                 </li>
               ))}
@@ -311,7 +324,9 @@ export default async function RecipeDetailsPage({ params, searchParams }) {
         </section>
 
         <section className="lg:col-span-2 rounded-xl border border-stone-200 bg-white p-5">
-          <h2 className="text-lg font-semibold text-stone-900">Instructions</h2>
+          <h2 className="text-lg font-semibold text-stone-900">
+            {locale === "am" ? "አዘገጃጀት" : "Instructions"}
+          </h2>
           {steps.length > 0 ? (
             <ol className="mt-3 space-y-4">
               {steps.map((step) => (

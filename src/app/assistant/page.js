@@ -2,10 +2,12 @@ import { createClient } from "@/lib/supabase/server";
 import CookingAssistantClient from "@/components/CookingAssistantClient";
 import SectionHero from "@/components/SectionHero";
 import { IMAGES } from "@/lib/images";
+import { getLocale } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 
 export default async function AssistantPage() {
+  const locale = await getLocale();
   const supabase = await createClient();
 
   const [dishesRes, ingredientsRes, subsRes] = await Promise.all([
@@ -106,14 +108,19 @@ export default async function AssistantPage() {
       <SectionHero
         image={IMAGES.assistant}
         alt="Fresh rustic ingredients on dark background"
-        eyebrow="Smart Pantry Engine"
+        eyebrow={locale === "am" ? "የግብዓት አጋዥ" : "Smart Pantry Engine"}
         accentColor="text-[#8A9A86]"
-        title="Cooking Assistant"
-        description="Pick or type the ingredients you have (plurals & aliases work automatically), accept smart swaps, or scale any dish with friendly fractions."
+        title={locale === "am" ? "ምን ልሥራ?" : "Cooking Assistant"}
+        description={
+          locale === "am"
+            ? "እጅህ ላይ ያለውን ግብዓት ምረጥ፤ የሚሰሩ ምግቦችን እና ትክክለኛ መጠኑን እናሳይሃለን።"
+            : "Pick or type the ingredients you have (plurals & aliases work automatically), accept smart swaps, or scale any dish with friendly fractions."
+        }
       />
       <CookingAssistantClient
         recipes={recipes}
         allIngredients={ingredientsRes.data || []}
+        locale={locale}
       />
     </div>
   );

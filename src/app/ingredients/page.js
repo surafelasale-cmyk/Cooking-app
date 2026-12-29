@@ -3,10 +3,13 @@ import AddIngredientForm from "@/components/AddIngredientForm";
 import SectionHero from "@/components/SectionHero";
 import { EmptyState } from "@/components/States";
 import { IMAGES } from "@/lib/images";
+import { getLocale } from "@/lib/i18n";
+import { translateFoodText, translateUnit } from "@/lib/amharicNames";
 
 export const dynamic = "force-dynamic";
 
 export default async function IngredientsPage() {
+  const locale = await getLocale();
   const supabase = await createClient();
   const { data: ingredients } = await supabase
     .from("ingredients")
@@ -20,7 +23,7 @@ export default async function IngredientsPage() {
         alt="Fresh produce on dark wooden board"
         eyebrow="Shared Pantry Catalog"
         accentColor="text-[#8A9A86]"
-        title="Ingredients"
+        title={locale === "am" ? "ግብዓቶች" : "Ingredients"}
         description="Structured ingredient database powering matching, serving scaling, unit conversions, and allergen alerts."
       />
 
@@ -36,10 +39,10 @@ export default async function IngredientsPage() {
             <div key={ing.id} className="rounded-xl border border-[#2A2A25] bg-[#1A1A17] p-4">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-semibold text-[#F4F4F0] truncate">
-                  {ing.canonical_name}
+                  {translateFoodText(ing.canonical_name, locale)}
                 </span>
                 <span className="rounded-full bg-[#24241F] px-2.5 py-0.5 text-[11px] uppercase text-[#D4A373] shrink-0">
-                  {ing.default_unit}
+                  {translateUnit(ing.default_unit, locale)}
                 </span>
               </div>
               {ing.ingredient_aliases?.length > 0 && (
