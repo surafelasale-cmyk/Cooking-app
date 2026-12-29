@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Menu, X, ChefHat } from "lucide-react";
 import { signOut } from "@/lib/actions/account";
 import LanguageToggle from "@/components/LanguageToggle";
+import ThemeToggle from "@/components/ThemeToggle";
 
 const NAV_LINKS = [
   { href: "/", key: "home", fallback: "Home" },
@@ -76,7 +77,8 @@ export default function Navbar({
             );
           })}
 
-          <div className="ml-2">
+          <div className="ml-2 flex items-center gap-1.5">
+            <ThemeToggle compact />
             <LanguageToggle locale={locale} compact />
           </div>
 
@@ -107,7 +109,8 @@ export default function Navbar({
         </div>
 
         {/* Mobile & tablet controls */}
-        <div className="flex items-center gap-2 lg:hidden">
+        <div className="flex items-center gap-1.5 lg:hidden">
+          <ThemeToggle compact />
           <LanguageToggle locale={locale} compact />
           <button
             type="button"
